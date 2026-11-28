@@ -8,7 +8,7 @@
       "Graphic Designer"
     ],
     "tagline": "I design beautiful digital experiences, modern interfaces, 3D graphics, and branding.",
-    "avatar": "/assets/aravind.png",
+    "avatar": "/assets/img01.png",
     "email": "aravindmr1347@gmail.com",
     "phone": "+91 77366 94253",
     "location": "Bengaluru, India"
@@ -733,16 +733,17 @@
     }
   },
   "design": {
-    "name": "Crimson Ember",
-    "primaryColor": "#00ffb3",
-    "brightColor": "#250ed8",
-    "darkColor": "#9F1239",
-    "bgColor": "#a30000",
-    "cardBg": "#141414",
-    "themePreset": "Crimson Ember",
+    "primaryColor": "#F59E0B",
+    "brightColor": "#FBBF24",
+    "darkColor": "#B45309",
+    "bgColor": "#0B0B0C",
+    "cardBg": "#161618",
     "enableGalaxyAnimation": true,
     "enableCustomCursor": true,
-    "enableGrainOverlay": true
+    "enableGrainOverlay": true,
+    "starDensity": "minimal",
+    "themePreset": "Warm Solar Gold",
+    "name": "Warm Solar Gold"
   },
   "seo": {
     "title": "Aravind Ramesh | UI/UX Designer & Graphic Artist",
@@ -757,8 +758,8 @@
     "siteName": "Aravind Ramesh Portfolio",
     "siteUrl": "http://localhost:5173",
     "adminEmail": "aravindmr1347@gmail.com",
-    "lastSaved": "2026-11-28T14:50:59.129Z",
-    "lastPublished": "2026-11-28T14:50:59.129Z",
+    "lastSaved": "2026-11-28T15:07:42.043Z",
+    "lastPublished": "2026-11-28T15:07:42.043Z",
     "hasUnpublishedChanges": false,
     "version": "2.5.0"
   }
