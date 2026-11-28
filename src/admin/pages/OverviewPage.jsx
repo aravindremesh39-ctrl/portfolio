@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -17,12 +17,16 @@ import {
   Send,
   Clock,
   ExternalLink,
-  ShieldAlert
+  ShieldAlert,
+  Github,
+  GitBranch
 } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
+import PublishModal from '../components/PublishModal';
 
 const OverviewPage = () => {
-  const { data, publish, isPublishing, hasUnsavedChanges } = usePortfolio();
+  const { data, isPublishing, hasUnsavedChanges, githubStatus, deploymentStatus } = usePortfolio();
+  const [publishModalOpen, setPublishModalOpen] = useState(false);
 
   const projects = data?.projects || [];
   const skillsCount = (data?.skills || []).reduce((acc, cat) => acc + (cat.items?.length || 0), 0);
@@ -64,59 +68,78 @@ const OverviewPage = () => {
     {
       title: 'TESTIMONIALS',
       value: testimonialsCount,
-      subtitle: 'Client feedback reviews',
+      subtitle: 'Client feedback & reviews',
       icon: MessageSquare,
-      color: 'from-purple-500/20 to-purple-700/10',
-      textColor: 'text-purple-400',
+      color: 'from-emerald-500/20 to-emerald-700/10',
+      textColor: 'text-emerald-400',
       link: '/admin/content/testimonials'
-    },
+    }
   ];
 
   const quickActions = [
-    { title: 'Add New Project', desc: 'Create a case study with images & tags', icon: Plus, link: '/admin/content/projects', primary: true },
-    { title: 'Edit Hero Section', desc: 'Update headline, greeting & stats', icon: Sparkles, link: '/admin/content/hero' },
-    { title: 'Media Manager', desc: 'Upload, replace and organize assets', icon: Image, link: '/admin/media' },
-    { title: 'Theme Colors', desc: 'Tweak accent colors & background glows', icon: Palette, link: '/admin/design' },
+    {
+      title: 'Add New Project',
+      desc: 'Create a case study with images, tags, and category',
+      link: '/admin/content/projects',
+      icon: Plus
+    },
+    {
+      title: 'Edit Hero & Bio',
+      desc: 'Customize intro headline, greeting, roles, and stats',
+      link: '/admin/content/hero',
+      icon: Sparkles
+    },
+    {
+      title: 'Upload Media Files',
+      desc: 'Add project screenshots & assets to public library',
+      link: '/admin/media',
+      icon: Image
+    },
+    {
+      title: 'Customize Theme Colors',
+      desc: 'Adjust primary orange tones and background styling',
+      link: '/admin/design',
+      icon: Palette
+    }
   ];
 
   return (
     <div className="space-y-8">
-      {/* Welcome Banner */}
-      <div className="glass-card p-6 sm:p-8 rounded-3xl border border-white/10 relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div className="relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FF7A00]/15 border border-[#FF7A00]/30 text-[#FF7A00] text-xs font-semibold uppercase tracking-wider mb-3">
-            <span>Portfolio Dashboard v2.5</span>
+      {/* Top Welcome Banner */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/10">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-xs uppercase tracking-widest text-[#FF7A00] font-semibold">Executive Dashboard</span>
+            <span className="text-white/30">•</span>
+            <span className="text-xs text-white/50">CMS v2.5.0</span>
           </div>
-          <h2 className="font-bebas text-3xl sm:text-4xl text-white tracking-wide">
-            WELCOME BACK, {data?.personalInfo?.name || 'ARAVIND RAMESH'}
+          <h2 className="font-bebas text-3xl sm:text-4xl lg:text-5xl text-white tracking-wide leading-none">
+            WELCOME BACK, ARAVIND
           </h2>
-          <p className="text-xs sm:text-sm text-white/60 max-w-xl font-light">
-            Manage your case studies, biography, skill badges, theme accents, and publish updates live to your portfolio with zero code editing.
+          <p className="text-xs sm:text-sm text-white/60 font-light mt-1">
+            Manage your portfolio content, projects, media assets, and trigger automatic Vercel deployments.
           </p>
         </div>
 
-        {/* Status Callout Box */}
-        <div className="relative z-10 shrink-0 w-full md:w-auto flex flex-col sm:flex-row items-stretch md:items-center gap-3">
+        {/* View Public Website Link Button */}
+        <div className="flex items-center gap-3">
           <Link
             to="/admin/preview"
-            className="px-5 py-3 rounded-2xl bg-white/5 border border-white/10 hover:border-white/25 text-white text-xs font-semibold tracking-wider uppercase flex items-center justify-center gap-2 transition-all"
+            className="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-white text-xs font-semibold flex items-center gap-2 transition-colors"
           >
-            <Eye size={16} className="text-[#FF7A00]" />
+            <Eye size={15} className="text-[#FF7A00]" />
             <span>Interactive Preview</span>
           </Link>
-
-          <button
-            onClick={() => publish()}
-            disabled={isPublishing}
-            className="px-6 py-3 rounded-2xl bg-[#FF7A00] text-white font-bebas text-lg tracking-widest hover:bg-[#FF8A1F] transition-all shadow-orange-glow flex items-center justify-center gap-2 disabled:opacity-50"
+          <a
+            href="/"
+            target="_blank"
+            rel="noreferrer"
+            className="px-4 py-2.5 rounded-xl bg-white/10 border border-white/15 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-2 transition-colors"
           >
-            <Send size={16} />
-            <span>{isPublishing ? 'PUBLISHING...' : 'PUBLISH LIVE'}</span>
-          </button>
+            <span>View Live Site</span>
+            <ExternalLink size={13} />
+          </a>
         </div>
-
-        {/* Ambient Corner Glow */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#FF7A00]/10 rounded-full blur-[120px] pointer-events-none" />
       </div>
 
       {/* Draft vs Published Alert Bar if pending */}
@@ -133,11 +156,12 @@ const OverviewPage = () => {
             </span>
           </div>
           <button
-            onClick={() => publish()}
+            onClick={() => setPublishModalOpen(true)}
             disabled={isPublishing}
-            className="px-4 py-1.5 rounded-xl bg-[#FF7A00] text-white font-semibold text-xs shrink-0 self-start sm:self-auto hover:bg-[#FF8A1F] transition-colors"
+            className="px-4 py-2 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm tracking-wider shrink-0 self-start sm:self-auto hover:bg-[#FF8A1F] transition-all shadow-orange-glow flex items-center gap-1.5"
           >
-            Publish Now
+            <Send size={13} />
+            <span>PUBLISH LIVE NOW</span>
           </button>
         </motion.div>
       )}
@@ -192,10 +216,10 @@ const OverviewPage = () => {
                 <Link
                   key={act.title}
                   to={act.link}
-                  className="glass-card p-5 rounded-2xl border border-white/10 hover:border-[#FF7A00]/50 transition-all group flex flex-col justify-between min-h-[120px]"
+                  className="glass-card p-5 rounded-3xl border border-white/10 hover:border-[#FF7A00]/40 transition-all flex flex-col justify-between group"
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-9 h-9 rounded-xl bg-[#FF7A00]/15 text-[#FF7A00] flex items-center justify-center border border-[#FF7A00]/30 group-hover:bg-[#FF7A00] group-hover:text-white transition-colors">
+                    <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white/70 group-hover:text-[#FF7A00] group-hover:border-[#FF7A00]/40 transition-colors">
                       <Icon size={18} />
                     </div>
                     <ArrowRight size={14} className="text-white/30 group-hover:text-[#FF7A00] group-hover:translate-x-1 transition-all" />
@@ -222,8 +246,19 @@ const OverviewPage = () => {
           </h3>
 
           <div className="glass-card p-6 rounded-3xl border border-white/10 space-y-4">
+            {/* GitHub Connection */}
             <div className="flex items-center justify-between pb-3 border-b border-white/5">
-              <span className="text-xs text-white/60">Deployment Status</span>
+              <span className="text-xs text-white/60 flex items-center gap-1.5">
+                <Github size={13} className="text-[#FF7A00]" /> GitHub Repository
+              </span>
+              <span className="text-xs font-mono font-semibold text-white/80">
+                {githubStatus?.repo?.fullName || 'aravindremesh39-ctrl/portfolio'}
+              </span>
+            </div>
+
+            {/* Vercel Deployment Status */}
+            <div className="flex items-center justify-between pb-3 border-b border-white/5">
+              <span className="text-xs text-white/60">Vercel Deployment</span>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-400">
                 <CheckCircle2 size={14} /> Operational
               </span>
@@ -265,6 +300,12 @@ const OverviewPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Publish Modal */}
+      <PublishModal
+        isOpen={publishModalOpen}
+        onClose={() => setPublishModalOpen(false)}
+      />
     </div>
   );
 };

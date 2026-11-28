@@ -14,6 +14,13 @@ import {
   destroySession
 } from './dataManager.js';
 import { listMedia, saveMediaFile, deleteMediaFile } from './mediaManager.js';
+import {
+  getGithubConfig,
+  testGithubConnection,
+  getDeploymentStatus,
+  publishToGithub,
+  saveGithubConfigLocally
+} from './githubService.js';
 
 // Helper to parse JSON body
 function parseJsonBody(req) {
@@ -189,12 +196,50 @@ export async function handleApiRequest(req, res) {
       return sendJson(res, 200, { success: true, data: updated });
     }
 
-    // POST /api/admin/portfolio/publish
+    // POST /api/admin/portfolio/publish (Saves data locally + commits to GitHub to trigger Vercel deployment)
     if (method === 'POST' && pathname === '/api/admin/portfolio/publish') {
       const authResult = requireAuth(req, res);
       if (!authResult) return;
+      const body = await parseJsonBody(req).catch(() => ({}));
+      const commitMsg = body.commitMessage || 'Update portfolio content from admin dashboard';
+
       const published = await publishData();
-      return sendJson(res, 200, { success: true, message: 'Website published successfully', data: published });
+
+      // Check GitHub integration
+      const ghConfig = getGithubConfig();
+      let githubResult = null;
+      let githubError = null;
+
+      if (ghConfig.token) {
+        try {
+          githubResult = await publishToGithub({
+            contentJson: published,
+            commitMessage: commitMsg
+          });
+        } catch (err) {
+          console.error('GitHub Publish Error:', err);
+          githubError = err.message;
+        }
+      }
+
+      const hasGithub = !!ghConfig.token;
+      let message = 'Website published locally.';
+      if (githubResult) {
+        message = '🚀 Published to GitHub! Vercel deployment triggered automatically.';
+      } else if (githubError) {
+        message = `Saved locally, but GitHub sync failed: ${githubError}`;
+      } else {
+        message = 'Saved locally. Add GITHUB_TOKEN in Settings to enable automatic Vercel deployments.';
+      }
+
+      return sendJson(res, 200, {
+        success: true,
+        message,
+        data: published,
+        github: githubResult,
+        githubError,
+        hasGithubIntegration: hasGithub
+      });
     }
 
     // POST /api/admin/portfolio/revert
@@ -212,6 +257,36 @@ export async function handleApiRequest(req, res) {
       const reset = await resetToDefaultData();
       return sendJson(res, 200, { success: true, message: 'Portfolio reset to default state', data: reset });
     }
+
+    // ── GitHub & Vercel Publishing Management Routes ────────────────────────
+
+    // GET /api/admin/github/status (Test connection and view configured repo)
+    if (method === 'GET' && pathname === '/api/admin/github/status') {
+      const authResult = requireAuth(req, res);
+      if (!authResult) return;
+      const status = await testGithubConnection();
+      return sendJson(res, 200, status);
+    }
+
+    // GET /api/admin/github/deployment (Query latest commit and Vercel build status)
+    if (method === 'GET' && pathname === '/api/admin/github/deployment') {
+      const authResult = requireAuth(req, res);
+      if (!authResult) return;
+      const deployment = await getDeploymentStatus();
+      return sendJson(res, 200, deployment);
+    }
+
+    // POST /api/admin/github/config (Save GitHub credentials securely into .env)
+    if (method === 'POST' && pathname === '/api/admin/github/config') {
+      const authResult = requireAuth(req, res);
+      if (!authResult) return;
+      const { token, owner, repo, branch } = await parseJsonBody(req);
+      saveGithubConfigLocally({ token, owner, repo, branch });
+      const connection = await testGithubConnection();
+      return sendJson(res, 200, { success: true, connection });
+    }
+
+    // ── Media Management Routes ─────────────────────────────────────────────
 
     // GET /api/admin/media
     if (method === 'GET' && pathname === '/api/admin/media') {
@@ -243,21 +318,24 @@ export async function handleApiRequest(req, res) {
     if (method === 'DELETE' && pathname.startsWith('/api/admin/media/')) {
       const authResult = requireAuth(req, res);
       if (!authResult) return;
-      const filename = decodeURIComponent(pathname.replace('/api/admin/media/', ''));
-      const success = deleteMediaFile(filename);
-      if (!success) {
-        return sendJson(res, 404, { error: 'File not found' });
+      const fileName = decodeURIComponent(pathname.replace('/api/admin/media/', ''));
+      const deleted = deleteMediaFile(fileName);
+      if (deleted) {
+        return sendJson(res, 200, { success: true, message: `File ${fileName} deleted successfully` });
+      } else {
+        return sendJson(res, 404, { error: 'File not found or could not be deleted' });
       }
-      return sendJson(res, 200, { success: true, message: 'File deleted' });
     }
+
+    // ── Backup / Export / Import Routes ─────────────────────────────────────
 
     // GET /api/admin/export
     if (method === 'GET' && pathname === '/api/admin/export') {
       const authResult = requireAuth(req, res);
       if (!authResult) return;
-      const draft = await getDraftData();
-      res.setHeader('Content-Disposition', `attachment; filename="portfolio_backup_${Date.now()}.json"`);
-      return sendJson(res, 200, draft);
+      const published = await getPublishedData();
+      res.setHeader('Content-Disposition', `attachment; filename="portfolio-backup-${Date.now()}.json"`);
+      return sendJson(res, 200, published);
     }
 
     // POST /api/admin/import
@@ -265,17 +343,23 @@ export async function handleApiRequest(req, res) {
       const authResult = requireAuth(req, res);
       if (!authResult) return;
       const importedData = await parseJsonBody(req);
-      if (!importedData || !importedData.personalInfo || !importedData.projects) {
-        return sendJson(res, 400, { error: 'Invalid portfolio backup file structure' });
+
+      if (!importedData || typeof importedData !== 'object' || !importedData.personalInfo) {
+        return sendJson(res, 400, { error: 'Invalid backup JSON file structure' });
       }
-      const saved = await saveDraftData(importedData);
-      return sendJson(res, 200, { success: true, message: 'Data imported into draft', data: saved });
+
+      await saveDraftData(importedData);
+      const published = await publishData();
+      return sendJson(res, 200, { success: true, message: 'Backup restored and published successfully', data: published });
     }
 
-    // Unknown API route
-    return sendJson(res, 404, { error: 'API endpoint not found' });
-  } catch (error) {
-    console.error('API Error:', error);
-    return sendJson(res, 500, { error: error.message || 'Internal server error' });
+    // 404 Not Found for unhandled API paths
+    sendJson(res, 404, { error: 'API endpoint not found' });
+
+  } catch (err) {
+    console.error('API Error:', err);
+    if (!res.headersSent) {
+      sendJson(res, 500, { error: err.message || 'Internal server error' });
+    }
   }
 }

@@ -8,7 +8,7 @@
       "Graphic Designer"
     ],
     "tagline": "I design beautiful digital experiences, modern interfaces, 3D graphics, and branding.",
-    "avatar": "/assets/aravind2.png",
+    "avatar": "/assets/img01.png",
     "email": "aravindmr1347@gmail.com",
     "phone": "+91 77366 94253",
     "location": "Bengaluru, India"
@@ -692,7 +692,7 @@
       "order": 1
     },
     "about": {
-      "visible": false,
+      "visible": true,
       "title": "Biography",
       "order": 2
     },
@@ -758,8 +758,8 @@
     "siteName": "Aravind Ramesh Portfolio",
     "siteUrl": "http://localhost:5173",
     "adminEmail": "aravindmr1347@gmail.com",
-    "lastSaved": "2026-11-28T15:23:32.326Z",
-    "lastPublished": "2026-11-28T15:23:32.326Z",
+    "lastSaved": "2026-11-28T15:41:04.192Z",
+    "lastPublished": "2026-11-28T15:41:04.192Z",
     "hasUnpublishedChanges": false,
     "version": "2.5.0"
   }

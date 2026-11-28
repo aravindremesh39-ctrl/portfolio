@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Settings,
   Lock,
@@ -9,16 +9,32 @@ import {
   Save,
   Check,
   AlertTriangle,
-  Info
+  Info,
+  GitBranch,
+  Github,
+  Key,
+  ExternalLink,
+  RefreshCw,
+  CheckCircle2,
+  AlertCircle
 } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { useAuth } from '../../context/AuthContext';
 import ConfirmModal from '../components/ConfirmModal';
 
 const SettingsPage = () => {
-  const { data, updateData, saveDraft, resetToDefault, isSaving, showNotification } = usePortfolio();
-  const { changePassword, user } = useAuth();
+  const {
+    data,
+    updateData,
+    saveDraft,
+    resetToDefault,
+    isSaving,
+    showNotification,
+    githubStatus,
+    checkGithubStatus
+  } = usePortfolio();
 
+  const { changePassword } = useAuth();
   const settings = data?.settings || {};
 
   // Password state
@@ -28,8 +44,27 @@ const SettingsPage = () => {
   const [passLoading, setPassLoading] = useState(false);
   const [passMessage, setPassMessage] = useState(null);
 
+  // GitHub Settings State
+  const [ghToken, setGhToken] = useState('');
+  const [ghOwner, setGhOwner] = useState('aravindremesh39-ctrl');
+  const [ghRepo, setGhRepo] = useState('portfolio');
+  const [ghBranch, setGhBranch] = useState('main');
+  const [ghTesting, setGhTesting] = useState(false);
+  const [ghResult, setGhResult] = useState(null);
+  const [showToken, setShowToken] = useState(false);
+
   // Reset modal state
   const [resetModalOpen, setResetModalOpen] = useState(false);
+
+  useEffect(() => {
+    checkGithubStatus().then(res => {
+      if (res?.config) {
+        if (res.config.owner) setGhOwner(res.config.owner);
+        if (res.config.repo) setGhRepo(res.config.repo);
+        if (res.config.branch) setGhBranch(res.config.branch);
+      }
+    });
+  }, [checkGithubStatus]);
 
   const handleSettingsChange = (field, val) => {
     updateData((prev) => ({
@@ -66,6 +101,45 @@ const SettingsPage = () => {
       setPassMessage({ type: 'error', text: err.message || 'Failed to update password' });
     } finally {
       setPassLoading(false);
+    }
+  };
+
+  const handleSaveGithubConfig = async (e) => {
+    e.preventDefault();
+    setGhTesting(true);
+    setGhResult(null);
+
+    try {
+      const token = localStorage.getItem('admin_token');
+      const res = await fetch('/api/admin/github/config', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          token: ghToken,
+          owner: ghOwner,
+          repo: ghRepo,
+          branch: ghBranch
+        })
+      });
+
+      const data = await res.json();
+      if (data.connection) {
+        setGhResult(data.connection);
+        if (data.connection.connected) {
+          showNotification('GitHub connection verified and saved!', 'success');
+        } else {
+          showNotification(data.connection.error || 'Connection failed', 'warning');
+        }
+      }
+      checkGithubStatus();
+    } catch (err) {
+      setGhResult({ connected: false, error: err.message });
+      showNotification(`GitHub Config Error: ${err.message}`, 'error');
+    } finally {
+      setGhTesting(false);
     }
   };
 
@@ -131,7 +205,7 @@ const SettingsPage = () => {
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs uppercase tracking-widest text-[#FF7A00] font-semibold">Configuration</span>
             <span className="text-white/30">•</span>
-            <span className="text-xs text-white/50">Site &amp; Security</span>
+            <span className="text-xs text-white/50">Site, GitHub &amp; Security</span>
           </div>
           <h2 className="font-bebas text-3xl sm:text-4xl text-white tracking-wide leading-none">
             SYSTEM SETTINGS
@@ -150,158 +224,323 @@ const SettingsPage = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left: General & Security */}
+        {/* Left Column: General & GitHub Deployment */}
         <div className="lg:col-span-7 space-y-6">
-          {/* General Site Info */}
+          
+          {/* GitHub + Vercel Publishing Settings */}
+          <div className="glass-card p-6 sm:p-7 rounded-3xl border border-white/10 space-y-5">
+            <div className="flex items-center justify-between border-b border-white/5 pb-3">
+              <div className="flex items-center gap-2.5">
+                <Github size={20} className="text-[#FF7A00]" />
+                <h3 className="font-bebas text-xl text-white tracking-wide">
+                  GITHUB + VERCEL AUTOMATED PUBLISHING
+                </h3>
+              </div>
+
+              {githubStatus?.connected ? (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-green-500/15 text-green-400 border border-green-500/30">
+                  <CheckCircle2 size={12} /> Connected
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                  <AlertCircle size={12} /> Setup Required
+                </span>
+              )}
+            </div>
+
+            <p className="text-xs text-white/60 leading-relaxed font-light">
+              Connecting your GitHub token allows the admin dashboard to commit content directly to your <code className="bg-white/5 text-white/90 px-1.5 py-0.5 rounded font-mono">portfolio</code> repository. GitHub automatically triggers Vercel to rebuild and publish your live portfolio.
+            </p>
+
+            <form onSubmit={handleSaveGithubConfig} className="space-y-4">
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-[11px] uppercase tracking-widest text-white/60 font-semibold flex items-center gap-1.5">
+                    <Key size={12} className="text-[#FF7A00]" />
+                    GitHub Personal Access Token (PAT)
+                  </label>
+                  <a
+                    href="https://github.com/settings/tokens/new?scopes=repo&description=Portfolio+Admin+CMS"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[10px] text-[#FF7A00] hover:underline flex items-center gap-1"
+                  >
+                    <span>Generate token on GitHub</span>
+                    <ExternalLink size={10} />
+                  </a>
+                </div>
+
+                <div className="relative">
+                  <input
+                    type={showToken ? 'text' : 'password'}
+                    value={ghToken}
+                    onChange={(e) => setGhToken(e.target.value)}
+                    placeholder={githubStatus?.connected ? '•••••••••••••••••••••••• (Configured)' : 'ghp_xxxxxxxxxxxxxxxxxxxx'}
+                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#FF7A00] focus:outline-none font-mono transition-colors pr-20"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowToken(!showToken)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/40 hover:text-white transition-colors"
+                  >
+                    {showToken ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+                <span className="text-[10px] text-white/40 block mt-1">
+                  Stored securely in your local <code className="font-mono text-white/60">.env</code> file or Vercel Environment Variables. Never exposed to browser visitors.
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[10px] uppercase tracking-wider text-white/60 font-semibold mb-1">
+                    GitHub Owner
+                  </label>
+                  <input
+                    type="text"
+                    value={ghOwner}
+                    onChange={(e) => setGhOwner(e.target.value)}
+                    placeholder="aravindremesh39-ctrl"
+                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-white text-xs font-mono focus:border-[#FF7A00] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] uppercase tracking-wider text-white/60 font-semibold mb-1">
+                    Repository Name
+                  </label>
+                  <input
+                    type="text"
+                    value={ghRepo}
+                    onChange={(e) => setGhRepo(e.target.value)}
+                    placeholder="portfolio"
+                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-white text-xs font-mono focus:border-[#FF7A00] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] uppercase tracking-wider text-white/60 font-semibold mb-1">
+                    Deployment Branch
+                  </label>
+                  <input
+                    type="text"
+                    value={ghBranch}
+                    onChange={(e) => setGhBranch(e.target.value)}
+                    placeholder="main"
+                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-white text-xs font-mono focus:border-[#FF7A00] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Status Test Result */}
+              {ghResult && (
+                <div
+                  className={`p-3.5 rounded-xl text-xs flex items-start gap-2.5 ${
+                    ghResult.connected
+                      ? 'bg-green-500/10 border border-green-500/30 text-green-300'
+                      : 'bg-red-500/10 border border-red-500/30 text-red-300'
+                  }`}
+                >
+                  {ghResult.connected ? (
+                    <CheckCircle2 size={16} className="text-green-400 shrink-0 mt-0.5" />
+                  ) : (
+                    <AlertCircle size={16} className="text-red-400 shrink-0 mt-0.5" />
+                  )}
+                  <div>
+                    {ghResult.connected ? (
+                      <div>
+                        <strong>Connection Successful!</strong> Connected to {ghResult.repo?.fullName} as <strong>@{ghResult.user?.login}</strong>. Ready for 1-click publishing.
+                      </div>
+                    ) : (
+                      <div>
+                        <strong>Connection Error:</strong> {ghResult.error}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between pt-2">
+                <a
+                  href="https://vercel.com/dashboard"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs text-[#FF7A00] hover:underline flex items-center gap-1"
+                >
+                  <span>Open Vercel Project</span>
+                  <ExternalLink size={12} />
+                </a>
+
+                <button
+                  type="submit"
+                  disabled={ghTesting}
+                  className="px-5 py-2 rounded-xl bg-white/10 border border-white/15 hover:bg-white/15 text-white text-xs font-semibold flex items-center gap-2 transition-all disabled:opacity-50"
+                >
+                  <RefreshCw size={13} className={ghTesting ? 'animate-spin' : ''} />
+                  <span>{ghTesting ? 'Verifying...' : 'Save & Test Connection'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* General Site Information */}
           <div className="glass-card p-6 sm:p-7 rounded-3xl border border-white/10 space-y-4">
             <h3 className="font-bebas text-xl text-white tracking-wide border-b border-white/5 pb-3">
               GENERAL WEBSITE INFORMATION
             </h3>
 
-            <div>
-              <label className="text-[11px] uppercase tracking-wider text-white/70 block mb-1.5 font-semibold">
-                Portfolio Website Title
-              </label>
-              <input
-                type="text"
-                value={settings.siteName || ''}
-                onChange={(e) => handleSettingsChange('siteName', e.target.value)}
-                placeholder="Aravind Ramesh Portfolio"
-                className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-white/60 font-semibold mb-1.5">
+                  Portfolio Site Name
+                </label>
+                <input
+                  type="text"
+                  value={settings.siteName || ''}
+                  onChange={(e) => handleSettingsChange('siteName', e.target.value)}
+                  placeholder="Aravind Ramesh Portfolio"
+                  className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#FF7A00] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-white/60 font-semibold mb-1.5">
+                  Live Public Site URL
+                </label>
+                <input
+                  type="text"
+                  value={settings.siteUrl || ''}
+                  onChange={(e) => handleSettingsChange('siteUrl', e.target.value)}
+                  placeholder="https://aravindramesh.design"
+                  className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#FF7A00] focus:outline-none"
+                />
+              </div>
             </div>
 
             <div>
-              <label className="text-[11px] uppercase tracking-wider text-white/70 block mb-1.5 font-semibold">
-                Website Public URL
-              </label>
-              <input
-                type="url"
-                value={settings.siteUrl || ''}
-                onChange={(e) => handleSettingsChange('siteUrl', e.target.value)}
-                placeholder="http://localhost:5173"
-                className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-[#FF7A00]"
-              />
-            </div>
-
-            <div>
-              <label className="text-[11px] uppercase tracking-wider text-white/70 block mb-1.5 font-semibold">
-                Admin Contact Email
+              <label className="block text-[11px] uppercase tracking-wider text-white/60 font-semibold mb-1.5">
+                Admin Notification Email
               </label>
               <input
                 type="email"
                 value={settings.adminEmail || ''}
                 onChange={(e) => handleSettingsChange('adminEmail', e.target.value)}
                 placeholder="aravindmr1347@gmail.com"
-                className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#FF7A00] focus:outline-none"
               />
             </div>
           </div>
 
-          {/* Change Password */}
+          {/* Security & Password */}
           <div className="glass-card p-6 sm:p-7 rounded-3xl border border-white/10 space-y-4">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 border-b border-white/5 pb-3">
               <Shield size={18} className="text-[#FF7A00]" />
               <h3 className="font-bebas text-xl text-white tracking-wide">
-                CHANGE ADMIN PASSWORD
+                ADMIN ACCESS &amp; CREDENTIALS
               </h3>
             </div>
 
-            {passMessage && (
-              <div
-                className={`p-3 rounded-xl text-xs flex items-center gap-2 ${
-                  passMessage.type === 'success'
-                    ? 'bg-green-500/10 border border-green-500/30 text-green-300'
-                    : 'bg-red-500/10 border border-red-500/30 text-red-300'
-                }`}
-              >
-                <span>{passMessage.text}</span>
-              </div>
-            )}
-
-            <form onSubmit={handlePasswordSubmit} className="space-y-3.5">
+            <form onSubmit={handlePasswordSubmit} className="space-y-4">
               <div>
-                <label className="text-[11px] uppercase tracking-wider text-white/70 block mb-1.5 font-semibold">
+                <label className="block text-[11px] uppercase tracking-wider text-white/60 font-semibold mb-1.5">
                   Current Password
                 </label>
                 <input
                   type="password"
-                  required
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  placeholder="Enter current password"
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                  placeholder="Enter existing password"
+                  required
+                  className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#FF7A00] focus:outline-none"
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-[11px] uppercase tracking-wider text-white/70 block mb-1.5 font-semibold">
+                  <label className="block text-[11px] uppercase tracking-wider text-white/60 font-semibold mb-1.5">
                     New Password
                   </label>
                   <input
                     type="password"
-                    required
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Min 6 characters"
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                    required
+                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#FF7A00] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] uppercase tracking-wider text-white/70 block mb-1.5 font-semibold">
+                  <label className="block text-[11px] uppercase tracking-wider text-white/60 font-semibold mb-1.5">
                     Confirm New Password
                   </label>
                   <input
                     type="password"
-                    required
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Repeat new password"
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                    placeholder="Re-type new password"
+                    required
+                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#FF7A00] focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="pt-2">
-                <button
-                  type="submit"
-                  disabled={passLoading}
-                  className="px-5 py-2.5 rounded-xl bg-[#FF7A00]/15 text-[#FF7A00] border border-[#FF7A00]/30 hover:bg-[#FF7A00] hover:text-white text-xs font-semibold tracking-wider uppercase transition-colors disabled:opacity-50"
+              {passMessage && (
+                <div
+                  className={`p-3 rounded-xl text-xs flex items-center gap-2 ${
+                    passMessage.type === 'success'
+                      ? 'bg-green-500/15 border border-green-500/30 text-green-300'
+                      : 'bg-red-500/15 border border-red-500/30 text-red-300'
+                  }`}
                 >
-                  {passLoading ? 'Updating...' : 'Update Password'}
-                </button>
-              </div>
+                  {passMessage.type === 'success' ? <Check size={14} /> : <AlertTriangle size={14} />}
+                  <span>{passMessage.text}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={passLoading}
+                className="px-5 py-2.5 rounded-xl bg-white/10 border border-white/15 hover:bg-white/15 text-white text-xs font-semibold flex items-center gap-2 transition-all disabled:opacity-50"
+              >
+                <Lock size={14} />
+                <span>{passLoading ? 'Updating...' : 'Update Password'}</span>
+              </button>
             </form>
           </div>
         </div>
 
-        {/* Right: Backup, Restore & Reset */}
+        {/* Right Column: Backup & Danger Zone */}
         <div className="lg:col-span-5 space-y-6">
-          {/* Data Backup & Restore */}
-          <div className="glass-card p-6 rounded-3xl border border-white/10 space-y-4">
+          {/* Backup & Restore */}
+          <div className="glass-card p-6 sm:p-7 rounded-3xl border border-white/10 space-y-5">
             <h3 className="font-bebas text-xl text-white tracking-wide border-b border-white/5 pb-3">
-              BACKUP &amp; RESTORE
+              BACKUP &amp; DATA RESTORE
             </h3>
 
-            <p className="text-xs text-white/50 leading-relaxed font-light">
-              Export your entire portfolio content as a single JSON file or restore from a previous backup.
+            <p className="text-xs text-white/60 leading-relaxed font-light">
+              Export your complete portfolio data as a JSON file, or restore from a previous backup.
             </p>
 
-            <div className="space-y-3 pt-2">
+            <div className="space-y-3">
               <button
                 type="button"
                 onClick={handleExportBackup}
-                className="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/10 hover:border-white/20 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all"
+                className="w-full py-3 px-4 rounded-xl bg-white/5 border border-white/10 hover:border-[#FF7A00]/40 text-white text-xs font-medium flex items-center justify-between group transition-colors"
               >
-                <Download size={16} className="text-[#FF7A00]" />
-                <span>Export Portfolio Backup (.json)</span>
+                <div className="flex items-center gap-2.5">
+                  <Download size={16} className="text-[#FF7A00]" />
+                  <span>Export Backup (JSON)</span>
+                </div>
+                <span className="text-[10px] text-white/40 group-hover:text-white">Download</span>
               </button>
 
-              <label className="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/10 hover:border-white/20 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer">
-                <Upload size={16} className="text-[#FF7A00]" />
-                <span>Import Backup from File</span>
+              <label className="w-full py-3 px-4 rounded-xl bg-white/5 border border-white/10 hover:border-[#FF7A00]/40 text-white text-xs font-medium flex items-center justify-between group cursor-pointer transition-colors">
+                <div className="flex items-center gap-2.5">
+                  <Upload size={16} className="text-[#FF7A00]" />
+                  <span>Import Backup (JSON)</span>
+                </div>
+                <span className="text-[10px] text-white/40 group-hover:text-white">Upload File</span>
                 <input
                   type="file"
                   accept=".json,application/json"
@@ -312,42 +551,36 @@ const SettingsPage = () => {
             </div>
           </div>
 
-          {/* Danger Zone: Reset to Factory Defaults */}
-          <div className="glass-card p-6 rounded-3xl border border-red-500/20 space-y-4 bg-red-950/10">
-            <div className="flex items-center gap-2 text-red-400">
-              <AlertTriangle size={18} />
-              <h3 className="font-bebas text-xl tracking-wide">
-                RESET TO DEFAULT DATA
+          {/* Danger Zone */}
+          <div className="glass-card p-6 sm:p-7 rounded-3xl border border-red-500/20 space-y-4 bg-red-950/10">
+            <div className="flex items-center gap-2 border-b border-red-500/10 pb-3">
+              <AlertTriangle size={18} className="text-red-400" />
+              <h3 className="font-bebas text-xl text-red-400 tracking-wide">
+                DANGER ZONE
               </h3>
             </div>
 
             <p className="text-xs text-white/60 leading-relaxed font-light">
-              Restores the portfolio to the original factory default content from the initial setup. This will overwrite current draft and published states.
+              Resetting will revert your portfolio content, projects, and settings back to the initial default state.
             </p>
 
             <button
               type="button"
               onClick={() => setResetModalOpen(true)}
-              className="px-4 py-2.5 rounded-xl border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white text-xs font-semibold transition-all"
+              className="w-full py-3 px-4 rounded-xl bg-red-500/15 border border-red-500/30 hover:bg-red-500/25 text-red-300 text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
             >
-              Reset to Factory Initial State
+              <RotateCcw size={14} />
+              <span>Reset to Default Content</span>
             </button>
-          </div>
-
-          {/* Version & Info Card */}
-          <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 text-[11px] text-white/40 font-mono space-y-1">
-            <p>Portfolio Core: v{settings.version || '2.5.0'}</p>
-            <p>Node Environment: v24.17.0</p>
-            <p>Engine: Vite + React 18 + Tailwind</p>
           </div>
         </div>
       </div>
 
-      {/* Reset Confirmation Modal */}
+      {/* Confirmation Modal */}
       <ConfirmModal
         isOpen={resetModalOpen}
-        title="Reset Portfolio to Initial Factory State?"
-        message="This action will replace all current portfolio content, projects, and custom settings with the original factory defaults. Please make sure you have exported a backup if you wish to keep your changes."
+        title="Reset Portfolio to Defaults?"
+        message="This action will erase any custom edits and restore the original portfolio data. It is strongly recommended to export a backup before continuing."
         confirmText="Yes, Reset Everything"
         cancelText="Cancel"
         isDanger={true}

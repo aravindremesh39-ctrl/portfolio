@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import ConfirmModal from './ConfirmModal';
+import PublishModal from './PublishModal';
 
 const AdminTopbar = ({ onToggleSidebar }) => {
   const location = useLocation();
@@ -146,16 +147,10 @@ const AdminTopbar = ({ onToggleSidebar }) => {
         </div>
       </header>
 
-      {/* Publish Confirmation Modal */}
-      <ConfirmModal
+      {/* GitHub & Vercel Continuous Deployment Publish Modal */}
+      <PublishModal
         isOpen={publishModalOpen}
-        title="Publish Portfolio to Live Website?"
-        message="This will immediately deploy all saved and draft changes to your public portfolio website. Visitors will instantly see your updated content, projects, and customizations."
-        confirmText="Publish Live Now"
-        cancelText="Keep as Draft"
-        onConfirm={handlePublishConfirm}
-        onCancel={() => setPublishModalOpen(false)}
-        isLoading={isPublishing}
+        onClose={() => setPublishModalOpen(false)}
       />
 
       {/* Revert Confirmation Modal */}
