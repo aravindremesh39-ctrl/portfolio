@@ -10,21 +10,20 @@ import {
   Loader2,
   RefreshCw,
   Globe,
-  ArrowRight,
-  ShieldCheck,
-  Sparkles
+  FileCode
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { usePortfolio } from '../../context/PortfolioContext';
 
 const PublishModal = ({ isOpen, onClose }) => {
   const {
+    data,
     publish,
     isPublishing,
     githubStatus,
     deploymentStatus,
     isTrackingDeployment,
-    checkGithubStatus,
-    checkDeploymentStatus
+    checkGithubStatus
   } = usePortfolio();
 
   const [commitMessage, setCommitMessage] = useState('Update portfolio content from admin dashboard');
@@ -32,7 +31,6 @@ const PublishModal = ({ isOpen, onClose }) => {
   const [publishResult, setPublishResult] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
 
-  // Refresh status when modal opens
   useEffect(() => {
     if (isOpen) {
       checkGithubStatus();
@@ -44,9 +42,15 @@ const PublishModal = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   const isConfigured = githubStatus?.configured && githubStatus?.connected;
-  const liveSiteUrl = deploymentStatus?.deployment?.url || 'https://portfolio-aravindremesh.vercel.app';
+  const repoFull = githubStatus?.repo?.fullName || 'aravindremesh39-ctrl/portfolio';
+  const branchName = githubStatus?.branch?.name || 'main';
+  const configuredSiteUrl = data?.settings?.siteUrl;
+  const liveSiteUrl =
+    deploymentStatus?.deployment?.url ||
+    (configuredSiteUrl && !configuredSiteUrl.includes('localhost') ? configuredSiteUrl : `https://${githubStatus?.config?.repo || 'portfolio'}.vercel.app`);
 
   const handleStartPublish = async () => {
+    if (isPublishing) return;
     setPublishStep('committing');
     setErrorMessage('');
 
@@ -55,12 +59,13 @@ const PublishModal = ({ isOpen, onClose }) => {
       setPublishResult(result);
       setPublishStep('success');
     } catch (err) {
-      setErrorMessage(err.message || 'Publishing failed. Please check your GitHub token.');
+      setErrorMessage(err.message || 'Publishing failed. Please check your GitHub token and connection.');
       setPublishStep('error');
     }
   };
 
   const deploymentState = deploymentStatus?.deployment?.state;
+  const skippedDuplicate = publishResult?.github?.skippedCommit;
 
   return (
     <AnimatePresence>
@@ -90,10 +95,10 @@ const PublishModal = ({ isOpen, onClose }) => {
               </div>
               <div>
                 <h3 className="font-bebas text-2xl sm:text-3xl text-white tracking-wide leading-none">
-                  PUBLISH TO GITHUB & VERCEL
+                  PUBLISH TO GITHUB &amp; VERCEL
                 </h3>
                 <span className="text-[11px] text-white/50 tracking-wider">
-                  Automated Git Commit & Continuous Deployment
+                  Automated Git Commit &amp; Continuous Deployment
                 </span>
               </div>
             </div>
@@ -118,9 +123,11 @@ const PublishModal = ({ isOpen, onClose }) => {
               />
               <span className="text-white/80 font-medium">
                 {isConfigured ? (
-                  <>Connected to <span className="text-[#FF7A00] font-mono">{githubStatus.repo?.fullName}</span> ({githubStatus.branch?.name})</>
+                  <>Connected to <span className="text-[#FF7A00] font-mono">{repoFull}</span> ({branchName})</>
                 ) : (
-                  <span className="text-amber-400">GitHub Token Not Configured</span>
+                  <span className="text-amber-400">
+                    {githubStatus?.configured ? 'GitHub Connection Error' : 'GitHub Token Not Configured'}
+                  </span>
                 )}
               </span>
             </div>
@@ -134,15 +141,18 @@ const PublishModal = ({ isOpen, onClose }) => {
             </button>
           </div>
 
-          {/* Step 1: Idle View (Configured) */}
+          {/* Step 1: Idle View */}
           {publishStep === 'idle' && (
             <div className="space-y-5">
               {!isConfigured && (
                 <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs leading-relaxed flex items-start gap-3">
                   <AlertCircle size={18} className="shrink-0 text-amber-400 mt-0.5" />
                   <div>
-                    <strong className="block font-semibold mb-1">GitHub Publishing Notice:</strong>
-                    Content will be saved locally. To trigger live Vercel deployments automatically, add your <code className="bg-black/40 px-1.5 py-0.5 rounded text-white font-mono">GITHUB_TOKEN</code> in <strong>Settings</strong> or your <code className="bg-black/40 px-1.5 py-0.5 rounded text-white font-mono">.env</code> file.
+                    <strong className="block font-semibold mb-1">GitHub Token Needed for Auto-Deploy:</strong>
+                    Content saves locally now. To push commits automatically to GitHub &amp; trigger Vercel builds, add your <code className="bg-black/40 px-1.5 py-0.5 rounded text-white font-mono">GITHUB_TOKEN</code> under{' '}
+                    <Link to="/admin/settings" onClick={onClose} className="text-[#FF7A00] underline font-semibold">
+                      System Settings
+                    </Link>.
                   </div>
                 </div>
               )}
@@ -165,15 +175,15 @@ const PublishModal = ({ isOpen, onClose }) => {
               <div className="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-2 text-xs text-white/70">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 size={14} className="text-[#FF7A00] shrink-0" />
-                  <span>Updates <code className="text-white/90 font-mono">src/data/portfolioData.json</code></span>
+                  <span>Validates &amp; updates <code className="text-white/90 font-mono">src/data/portfolioData.json</code></span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 size={14} className="text-[#FF7A00] shrink-0" />
-                  <span>Uploads newly added media from <code className="text-white/90 font-mono">public/assets/</code></span>
+                  <span>Commits newly added images &amp; videos in <code className="text-white/90 font-mono">public/assets/</code></span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 size={14} className="text-[#FF7A00] shrink-0" />
-                  <span>Triggers automatic Vercel production rebuild on <code className="text-white/90 font-mono">main</code></span>
+                  <span>Prevents empty duplicate commits &amp; triggers Vercel rebuild</span>
                 </div>
               </div>
 
@@ -213,7 +223,7 @@ const PublishModal = ({ isOpen, onClose }) => {
                 PUBLISHING CHANGES...
               </h4>
               <p className="text-xs text-white/60 max-w-xs leading-relaxed">
-                Saving content, generating Git tree blobs, committing to GitHub repository, and dispatching Vercel deployment.
+                Validating draft content, uploading new media blobs, creating commit on GitHub, and triggering Vercel deployment.
               </p>
             </div>
           )}
@@ -226,10 +236,12 @@ const PublishModal = ({ isOpen, onClose }) => {
                   <CheckCircle2 size={24} />
                 </div>
                 <h4 className="font-bebas text-2xl text-white tracking-wide">
-                  PUBLISHED TO GITHUB!
+                  {skippedDuplicate
+                    ? 'WEBSITE ALREADY UP TO DATE'
+                    : (publishResult?.github ? 'PUBLISHED TO GITHUB!' : 'PUBLISHED LOCALLY')}
                 </h4>
                 <p className="text-xs text-white/70 mt-1">
-                  Commit successfully created and pushed to <span className="font-mono text-green-300">main</span>.
+                  {publishResult?.message}
                 </p>
               </div>
 
@@ -252,25 +264,38 @@ const PublishModal = ({ isOpen, onClose }) => {
                     </a>
                   </div>
 
+                  {!skippedDuplicate && publishResult.github.filesCommitted?.length > 0 && (
+                    <div className="pt-2 border-t border-white/5 space-y-1">
+                      <span className="text-[10px] uppercase tracking-wider text-white/40 font-semibold flex items-center gap-1">
+                        <FileCode size={11} /> Files Committed ({publishResult.github.filesCommitted.length}):
+                      </span>
+                      <div className="text-[11px] font-mono text-white/75 truncate">
+                        {publishResult.github.filesCommitted.join(', ')}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Vercel Deployment Indicator */}
-                  <div className="pt-2 border-t border-white/5 flex items-center justify-between">
-                    <span className="text-white/50">Vercel Build Status:</span>
-                    <span className="inline-flex items-center gap-1.5 font-medium">
-                      {isTrackingDeployment ? (
-                        <>
-                          <Loader2 size={12} className="animate-spin text-[#FF7A00]" />
-                          <span className="text-[#FF7A00]">Building & Deploying...</span>
-                        </>
-                      ) : deploymentState === 'ready' ? (
-                        <>
-                          <CheckCircle2 size={12} className="text-green-400" />
-                          <span className="text-green-400 font-semibold">Live on Production</span>
-                        </>
-                      ) : (
-                        <span className="text-white/70">Dispatched (Building)</span>
-                      )}
-                    </span>
-                  </div>
+                  {!skippedDuplicate && (
+                    <div className="pt-2 border-t border-white/5 flex items-center justify-between">
+                      <span className="text-white/50">Vercel Build Status:</span>
+                      <span className="inline-flex items-center gap-1.5 font-medium">
+                        {isTrackingDeployment ? (
+                          <>
+                            <Loader2 size={12} className="animate-spin text-[#FF7A00]" />
+                            <span className="text-[#FF7A00]">Building &amp; Deploying...</span>
+                          </>
+                        ) : deploymentState === 'ready' ? (
+                          <>
+                            <CheckCircle2 size={12} className="text-green-400" />
+                            <span className="text-green-400 font-semibold">Live on Production</span>
+                          </>
+                        ) : (
+                          <span className="text-white/70">Dispatched (Building)</span>
+                        )}
+                      </span>
+                    </div>
+                  )}
                 </div>
               )}
 

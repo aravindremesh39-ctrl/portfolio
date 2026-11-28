@@ -4,6 +4,11 @@ import { handleApiRequest } from './server/apiRouter.js';
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  server: {
+    watch: {
+      ignored: ['**/server/data/**', '**/.env*']
+    }
+  },
   plugins: [
     react(),
     {

@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Image as ImageIcon,
   Upload,
   Search,
   Trash2,
@@ -11,10 +9,11 @@ import {
   Film,
   File,
   RefreshCw,
-  ExternalLink
+  Video
 } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal';
 import { usePortfolio } from '../../context/PortfolioContext';
+import { uploadMediaFile } from '../../utils/uploadMediaHelper';
 
 const MediaLibraryPage = () => {
   const { showNotification } = usePortfolio();
@@ -26,6 +25,8 @@ const MediaLibraryPage = () => {
   const [previewItem, setPreviewItem] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadingFileName, setUploadingFileName] = useState('');
   const [copiedId, setCopiedId] = useState(null);
 
   const fetchMedia = async () => {
@@ -51,45 +52,58 @@ const MediaLibraryPage = () => {
   }, []);
 
   const handleFileUpload = async (e) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+    const files = Array.from(e.target.files || []);
+    e.target.value = ''; // Reset input so re-selecting the same file works cleanly
+    if (files.length === 0) return;
 
     setIsUploading(true);
+    setUploadProgress(0);
     const token = localStorage.getItem('admin_token');
 
-    for (const file of Array.from(files)) {
+    const uploaded = [];
+    const failures = [];
+
+    for (const file of files) {
+      setUploadingFileName(file.name);
+      setUploadProgress(0);
       try {
-        const reader = new FileReader();
-        await new Promise((resolve, reject) => {
-          reader.onload = async () => {
-            try {
-              const res = await fetch('/api/admin/media/upload', {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                  filename: file.name,
-                  base64: reader.result
-                })
-              });
-              if (!res.ok) throw new Error('Upload failed');
-              resolve();
-            } catch (err) {
-              reject(err);
-            }
-          };
-          reader.readAsDataURL(file);
+        const savedFile = await uploadMediaFile(file, token, (pct) => {
+          setUploadProgress(pct);
         });
+        uploaded.push(savedFile);
       } catch (err) {
-        showNotification(`Failed to upload ${file.name}: ${err.message}`, 'error');
+        failures.push({ name: file.name, message: err.message });
       }
     }
 
     setIsUploading(false);
-    showNotification('File(s) uploaded successfully!', 'success');
-    await fetchMedia();
+    setUploadingFileName('');
+    setUploadProgress(0);
+
+    if (uploaded.length > 0) {
+      // Prepend newly uploaded files immediately and refresh full list from server
+      setMedia((prev) => {
+        const uploadedNames = new Set(uploaded.map((f) => f.name));
+        return [...uploaded, ...prev.filter((f) => !uploadedNames.has(f.name))];
+      });
+      await fetchMedia();
+    }
+
+    if (failures.length === 0 && uploaded.length > 0) {
+      showNotification(
+        uploaded.length === 1
+          ? `Uploaded "${uploaded[0].name}" successfully!`
+          : `${uploaded.length} media files uploaded successfully!`,
+        'success'
+      );
+    } else if (uploaded.length > 0 && failures.length > 0) {
+      showNotification(
+        `Uploaded ${uploaded.length} file(s), but ${failures.length} failed: ${failures[0].message}`,
+        'warning'
+      );
+    } else if (failures.length > 0) {
+      showNotification(`Upload failed: ${failures[0].message}`, 'error');
+    }
   };
 
   const handleDelete = async () => {
@@ -101,7 +115,10 @@ const MediaLibraryPage = () => {
         headers: { 'Authorization': `Bearer ${token}` }
       });
 
-      if (!res.ok) throw new Error('Failed to delete file');
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Failed to delete file');
+      }
 
       showNotification(`Deleted ${deleteTarget.name}`, 'info');
       setDeleteTarget(null);
@@ -132,10 +149,10 @@ const MediaLibraryPage = () => {
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs uppercase tracking-widest text-[#FF7A00] font-semibold">Media Center</span>
             <span className="text-white/30">•</span>
-            <span className="text-xs text-white/50">public/assets Library</span>
+            <span className="text-xs text-white/50">public/assets Library (Images &amp; Videos up to 65MB)</span>
           </div>
           <h2 className="font-bebas text-3xl sm:text-4xl text-white tracking-wide leading-none">
-            IMAGE &amp; MEDIA ASSETS
+            IMAGE &amp; VIDEO ASSETS
           </h2>
         </div>
 
@@ -149,13 +166,13 @@ const MediaLibraryPage = () => {
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           </button>
 
-          <label className="px-5 py-2.5 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm tracking-wider hover:bg-[#FF8A1F] transition-all flex items-center gap-2 shadow-orange-glow cursor-pointer">
+          <label className={`px-5 py-2.5 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm tracking-wider hover:bg-[#FF8A1F] transition-all flex items-center gap-2 shadow-orange-glow ${isUploading ? 'opacity-60 cursor-wait' : 'cursor-pointer'}`}>
             <Upload size={16} />
-            <span>{isUploading ? 'UPLOADING...' : 'UPLOAD MEDIA'}</span>
+            <span>{isUploading ? `UPLOADING ${uploadProgress}%` : 'UPLOAD IMAGE OR VIDEO'}</span>
             <input
               type="file"
               multiple
-              accept="image/*,video/*"
+              accept="image/*,video/*,.mp4,.webm,.mov,.m4v,.ogg"
               onChange={handleFileUpload}
               disabled={isUploading}
               className="hidden"
@@ -163,6 +180,24 @@ const MediaLibraryPage = () => {
           </label>
         </div>
       </div>
+
+      {/* Upload Progress Banner */}
+      {isUploading && (
+        <div className="glass-card p-4 rounded-2xl border border-[#FF7A00]/40 bg-[#FF7A00]/10 space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-white font-medium truncate pr-4">
+              Uploading &amp; verifying: <strong className="text-[#FF7A00]">{uploadingFileName}</strong>
+            </span>
+            <span className="font-mono text-[#FF7A00] font-bold">{uploadProgress}%</span>
+          </div>
+          <div className="w-full h-1.5 rounded-full bg-black/50 overflow-hidden">
+            <div
+              className="h-full bg-[#FF7A00] transition-all duration-200"
+              style={{ width: `${uploadProgress}%` }}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Search & Filters */}
       <div className="glass-card p-4 rounded-2xl border border-white/10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
@@ -209,69 +244,82 @@ const MediaLibraryPage = () => {
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {filteredMedia.map((item) => (
-              <div
-                key={item.id}
-                className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-[#FF7A00]/50 bg-black/40 aspect-square flex flex-col justify-end transition-all"
-              >
-                {/* Media Preview */}
-                {item.type === 'video' ? (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/60">
-                    <Film size={36} className="text-[#FF7A00]/70" />
+            {filteredMedia.map((item) => {
+              const src = item.previewUrl || item.url;
+              return (
+                <div
+                  key={item.id}
+                  className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-[#FF7A00]/50 bg-black/40 aspect-square flex flex-col justify-end transition-all"
+                >
+                  {/* Real Media Preview (Thumbnail frame for Video, Image for Photos) */}
+                  {item.type === 'video' ? (
+                    <>
+                      <video
+                        src={src}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 bg-black"
+                      />
+                      <div className="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-full bg-[#FF7A00]/90 text-white text-[9px] font-bold uppercase tracking-wider flex items-center gap-1 shadow-md">
+                        <Video size={10} />
+                        <span>VIDEO</span>
+                      </div>
+                    </>
+                  ) : (
+                    <img
+                      src={src}
+                      alt={item.name}
+                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      loading="lazy"
+                    />
+                  )}
+
+                  {/* Dark Gradient Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent pointer-events-none" />
+
+                  {/* Hover Action Overlay */}
+                  <div className="absolute inset-0 bg-black/70 backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-2 z-20">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewItem(item)}
+                      className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+                      title={item.type === 'video' ? 'Play Video' : 'Quick Preview'}
+                    >
+                      <Eye size={15} />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => copyPath(item.path, item.id)}
+                      className="p-2 rounded-xl bg-[#FF7A00]/20 hover:bg-[#FF7A00] text-white transition-colors"
+                      title="Copy Asset Path"
+                    >
+                      {copiedId === item.id ? <Check size={15} /> : <Copy size={15} />}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(item)}
+                      className="p-2 rounded-xl bg-red-500/20 hover:bg-red-500 text-white transition-colors"
+                      title="Delete File"
+                    >
+                      <Trash2 size={15} />
+                    </button>
                   </div>
-                ) : (
-                  <img
-                    src={item.url}
-                    alt={item.name}
-                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    loading="lazy"
-                  />
-                )}
 
-                {/* Dark Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent pointer-events-none" />
-
-                {/* Hover Action Overlay */}
-                <div className="absolute inset-0 bg-black/70 backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-2 z-20">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewItem(item)}
-                    className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
-                    title="Quick Preview"
-                  >
-                    <Eye size={15} />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => copyPath(item.path, item.id)}
-                    className="p-2 rounded-xl bg-[#FF7A00]/20 hover:bg-[#FF7A00] text-white transition-colors"
-                    title="Copy Asset Path"
-                  >
-                    {copiedId === item.id ? <Check size={15} /> : <Copy size={15} />}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setDeleteTarget(item)}
-                    className="p-2 rounded-xl bg-red-500/20 hover:bg-red-500 text-white transition-colors"
-                    title="Delete File"
-                  >
-                    <Trash2 size={15} />
-                  </button>
+                  {/* Bottom Details Tag */}
+                  <div className="relative z-10 p-3 pointer-events-none">
+                    <p className="text-[11px] font-medium text-white truncate" title={item.name}>
+                      {item.name}
+                    </p>
+                    <p className="text-[9px] text-white/50 font-mono mt-0.5">
+                      {item.sizeFormatted} • {item.extension}
+                    </p>
+                  </div>
                 </div>
-
-                {/* Bottom Details Tag */}
-                <div className="relative z-10 p-3 pointer-events-none">
-                  <p className="text-[11px] font-medium text-white truncate" title={item.name}>
-                    {item.name}
-                  </p>
-                  <p className="text-[9px] text-white/50 font-mono mt-0.5">
-                    {item.sizeFormatted} • {item.extension}
-                  </p>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -311,9 +359,19 @@ const MediaLibraryPage = () => {
 
             <div className="flex-1 flex items-center justify-center p-2 overflow-hidden bg-black/50 rounded-2xl">
               {previewItem.type === 'video' ? (
-                <video src={previewItem.url} controls className="max-h-[60vh] max-w-full rounded-xl" />
+                <video
+                  src={previewItem.previewUrl || previewItem.url}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="max-h-[60vh] max-w-full rounded-xl"
+                />
               ) : (
-                <img src={previewItem.url} alt={previewItem.name} className="max-h-[60vh] max-w-full object-contain rounded-xl" />
+                <img
+                  src={previewItem.previewUrl || previewItem.url}
+                  alt={previewItem.name}
+                  className="max-h-[60vh] max-w-full object-contain rounded-xl"
+                />
               )}
             </div>
           </div>

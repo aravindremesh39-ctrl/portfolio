@@ -62,9 +62,18 @@ const Hero = () => {
   const firstName = nameParts[0] || 'ARAVIND';
   const lastName = nameParts.slice(1).join(' ') || 'RAMESH';
 
-  // Stats
-  const yearsExp = personalInfo.stats?.yearsExperience || 3;
-  const projectsCount = personalInfo.stats?.projectsCompleted || 40;
+  // Stats synced with HeroEditor (data.stats array with fallback)
+  const statsList = data?.stats || portfolioData.stats || [];
+  const stat1 = statsList[0] || {
+    value: personalInfo.stats?.yearsExperience || 3,
+    label: 'Years Experience',
+    suffix: '+'
+  };
+  const stat2 = statsList[1] || {
+    value: personalInfo.stats?.projectsCompleted || 40,
+    label: 'Projects Completed',
+    suffix: '+'
+  };
 
   return (
     <section
@@ -77,12 +86,12 @@ const Hero = () => {
       {/* Top Bar Header Labels */}
       <div className="w-full max-w-7xl mx-auto px-6 md:px-12 flex justify-between items-center text-[10px] sm:text-xs font-semibold uppercase tracking-[0.25em] text-white/50 border-b border-white/5 pb-4 z-20">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#FF7A00] animate-ping" />
-          <span>{personalInfo.headline || 'UI/UX DESIGNER & GRAPHIC ARTIST'}</span>
+          <span className="w-2 h-2 rounded-full bg-accentOrange animate-ping" />
+          <span>{personalInfo.title || personalInfo.headline || 'UI/UX DESIGNER & GRAPHIC ARTIST'}</span>
         </div>
         <div className="flex items-center gap-2 text-white/70">
-          <span className="text-[#FF7A00]">✦</span>
-          <span>CREATIVE PORTFOLIO</span>
+          <span className="text-accentOrange">✦</span>
+          <span>{personalInfo.subheading || 'CREATIVE PORTFOLIO'}</span>
         </div>
       </div>
 
@@ -90,19 +99,19 @@ const Hero = () => {
       <div
         className="absolute bottom-0 left-0 right-0 h-32 pointer-events-none z-0"
         style={{
-          background: 'linear-gradient(to bottom, transparent, rgba(11,11,11,0.4) 60%, rgba(11,11,11,0.85) 100%)',
+          background: 'linear-gradient(to bottom, transparent, rgba(var(--theme-bg-commas, 11, 11, 11), 0.4) 60%, rgba(var(--theme-bg-commas, 11, 11, 11), 0.85) 100%)',
         }}
       />
 
       {/* Background Glowing Lights (z-0) */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] sm:w-[650px] sm:h-[650px] bg-[#FF7A00]/15 rounded-full blur-[140px] pointer-events-none z-0 animate-pulse-slow" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] sm:w-[650px] sm:h-[650px] bg-accentOrange/15 rounded-full blur-[140px] pointer-events-none z-0 animate-pulse-slow" />
 
       {/* Massive Background Typography 'PORTFOLIO' (Strictly behind Hero Image: z-0) */}
       <motion.div
         style={{ y: smoothYParallax }}
         className="absolute bottom-0 w-full text-center pointer-events-none z-0 overflow-hidden"
       >
-        <h1 className="font-bebas text-[22vw] sm:text-[20vw] font-extrabold tracking-wider text-[#FF7A00] opacity-[0.04] leading-none select-none drop-shadow-2xl">
+        <h1 className="font-bebas text-[22vw] sm:text-[20vw] font-extrabold tracking-wider text-accentOrange opacity-[0.04] leading-none select-none drop-shadow-2xl">
           PORTFOLIO
         </h1>
       </motion.div>
@@ -118,7 +127,7 @@ const Hero = () => {
           className="lg:col-span-4 flex flex-col justify-center text-left z-20"
         >
           {/* Cursive Greeting */}
-          <span className="font-script text-4xl sm:text-5xl md:text-6xl text-[#FF7A00] mb-1 drop-shadow-md">
+          <span className="font-script text-4xl sm:text-5xl md:text-6xl text-accentOrange mb-1 drop-shadow-md">
             {personalInfo.greeting || "Hello, I'm"}
           </span>
 
@@ -137,16 +146,16 @@ const Hero = () => {
 
           {/* Description Paragraph */}
           <p className="text-xs sm:text-sm text-white/60 leading-relaxed max-w-md mb-8">
-            {personalInfo.bio || 'I design beautiful digital experiences, modern interfaces, 3D graphics, and branding with strategic visual excellence.'}
+            {personalInfo.tagline || personalInfo.bio || 'I design beautiful digital experiences, modern interfaces, 3D graphics, and branding with strategic visual excellence.'}
           </p>
 
           {/* CTA Buttons */}
           <div className="flex flex-wrap items-center gap-4 mb-4">
             <a
-              href="#projects"
-              className="px-8 py-4 rounded-full bg-[#FF7A00] text-white font-bebas text-lg tracking-widest hover:bg-[#FF8A1F] transition-all duration-300 transform hover:scale-105 shadow-orange-glow flex items-center gap-2 group"
+              href={personalInfo.ctaLink || '#projects'}
+              className="px-8 py-4 rounded-full bg-accentOrange text-white font-bebas text-lg tracking-widest hover:bg-accentOrangeBright transition-all duration-300 transform hover:scale-105 shadow-orange-glow flex items-center gap-2 group"
             >
-              <span>VIEW PORTFOLIO</span>
+              <span>{personalInfo.ctaText || 'VIEW PORTFOLIO'}</span>
               <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
             </a>
           </div>
@@ -178,11 +187,11 @@ const Hero = () => {
 
           {/* Floating Aesthetic Badge */}
           <div className="hidden sm:flex absolute right-[-10px] md:right-[-30px] top-1/2 -translate-y-1/2 max-w-[210px] glass-card p-4 rounded-2xl z-30 items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-[#FF7A00]/20 border border-[#FF7A00] flex items-center justify-center text-[#FF7A00] shrink-0">
+            <div className="w-9 h-9 rounded-full bg-accentOrange/20 border border-accentOrange flex items-center justify-center text-accentOrange shrink-0">
               <Sparkles size={16} />
             </div>
             <p className="text-[11px] text-white/80 leading-snug font-medium">
-              Turning ideas into powerful digital experiences.
+              {personalInfo.floatingBadge || 'Turning ideas into powerful digital experiences.'}
             </p>
           </div>
         </motion.div>
@@ -196,11 +205,11 @@ const Hero = () => {
         >
           {/* Stat 1 */}
           <div className="flex flex-col items-center lg:items-end">
-            <span className="font-bebas text-5xl sm:text-6xl lg:text-7xl text-[#FF7A00] leading-none drop-shadow-md">
-              <AnimatedCounter value={yearsExp} suffix="+" />
+            <span className="font-bebas text-5xl sm:text-6xl lg:text-7xl text-accentOrange leading-none drop-shadow-md">
+              <AnimatedCounter value={stat1.value} suffix={stat1.suffix ?? '+'} />
             </span>
             <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-white/60 mt-1">
-              Years Experience
+              {stat1.label || 'Years Experience'}
             </span>
           </div>
 
@@ -209,10 +218,10 @@ const Hero = () => {
           {/* Stat 2 */}
           <div className="flex flex-col items-center lg:items-end">
             <span className="font-bebas text-5xl sm:text-6xl lg:text-7xl text-white leading-none drop-shadow-md">
-              <AnimatedCounter value={projectsCount} suffix="+" />
+              <AnimatedCounter value={stat2.value} suffix={stat2.suffix ?? '+'} />
             </span>
             <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-white/60 mt-1">
-              Projects Completed
+              {stat2.label || 'Projects Completed'}
             </span>
           </div>
         </motion.div>
@@ -223,7 +232,7 @@ const Hero = () => {
       <div className="w-full flex justify-center z-20 pt-4">
         <a
           href="#about"
-          className="flex flex-col items-center gap-1.5 text-white/40 hover:text-[#FF7A00] transition-colors group"
+          className="flex flex-col items-center gap-1.5 text-white/40 hover:text-accentOrange transition-colors group"
         >
           <span className="text-[9px] uppercase tracking-[0.3em] font-semibold">
             SCROLL DOWN
@@ -232,7 +241,7 @@ const Hero = () => {
             animate={{ y: [0, 6, 0] }}
             transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
           >
-            <ChevronDown size={18} className="group-hover:text-[#FF7A00]" />
+            <ChevronDown size={18} className="group-hover:text-accentOrange" />
           </motion.div>
         </a>
       </div>

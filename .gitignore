@@ -14,6 +14,7 @@ dist/
 server/data/sessions.json
 server/data/auth.json
 server/data/githubConfig.json
+server/data/aiConfig.json
 
 # System & Editor logs
 npm-debug.log*

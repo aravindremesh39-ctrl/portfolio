@@ -11,7 +11,7 @@ const About = () => {
   return (
     <section id="about" className="relative py-24 overflow-hidden">
       {/* Background Accent Glow */}
-      <div className="absolute top-1/4 right-0 w-96 h-96 bg-[#FF7A00]/10 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/4 right-0 w-96 h-96 bg-accentOrange/10 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="max-w-3xl mx-auto px-6 md:px-12 flex flex-col items-center text-center">
 
@@ -21,10 +21,10 @@ const About = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FF7A00]/10 border border-[#FF7A00]/30 mb-4"
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accentOrange/10 border border-accentOrange/30 mb-4"
         >
-          <User size={14} className="text-[#FF7A00]" />
-          <span className="text-xs uppercase tracking-[0.2em] font-semibold text-[#FF7A00]">
+          <User size={14} className="text-accentOrange" />
+          <span className="text-xs uppercase tracking-[0.2em] font-semibold text-accentOrange">
             ABOUT ME
           </span>
         </motion.div>

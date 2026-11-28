@@ -1,17 +1,17 @@
 import React from 'react';
-import { Layers, Eye, EyeOff, Save, CheckCircle2, ArrowUp, ArrowDown } from 'lucide-react';
+import { Eye, EyeOff, Save, ArrowUp, ArrowDown } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 
 const DEFAULT_SECTION_METADATA = [
-  { key: 'hero', name: 'Hero / Landing', desc: 'Main headline, portrait, greetings and key statistics', defaultVisible: true },
-  { key: 'about', name: 'About / Biography', desc: 'Centred personal story statement within frosted glass card', defaultVisible: true },
-  { key: 'skills', name: 'Skills & Toolkit', desc: 'Categorized proficiency badges and creative software icons', defaultVisible: true },
-  { key: 'experience', name: 'Work Experience', desc: 'Career history and studio roles timeline', defaultVisible: true },
-  { key: 'services', name: 'Services Offered', desc: 'What I offer grid with feature lists', defaultVisible: false },
-  { key: 'process', name: 'Design Process', desc: 'Philosophy and 4-step creative methodology', defaultVisible: false },
-  { key: 'projects', name: 'Selected Projects', desc: 'Two-level interactive category gallery & case studies', defaultVisible: true },
-  { key: 'testimonials', name: 'Testimonials & Reviews', desc: 'Client endorsements with star ratings', defaultVisible: false },
-  { key: 'contact', name: 'Contact & Socials', desc: 'Direct mail inquiry form and social channels', defaultVisible: true }
+  { key: 'hero', name: 'Hero / Landing', desc: 'Main headline, portrait, greetings and key statistics', defaultVisible: true, defaultOrder: 1 },
+  { key: 'about', name: 'About / Biography', desc: 'Centred personal story statement within frosted glass card', defaultVisible: true, defaultOrder: 2 },
+  { key: 'skills', name: 'Skills & Toolkit', desc: 'Categorized proficiency badges and creative software icons', defaultVisible: true, defaultOrder: 3 },
+  { key: 'experience', name: 'Work Experience', desc: 'Career history and studio roles timeline', defaultVisible: true, defaultOrder: 4 },
+  { key: 'services', name: 'Services Offered', desc: 'What I offer grid with feature lists', defaultVisible: false, defaultOrder: 5 },
+  { key: 'process', name: 'Design Process', desc: 'Philosophy and 4-step creative methodology', defaultVisible: false, defaultOrder: 6 },
+  { key: 'projects', name: 'Selected Projects', desc: 'Two-level interactive category gallery & case studies', defaultVisible: true, defaultOrder: 7 },
+  { key: 'testimonials', name: 'Testimonials & Reviews', desc: 'Client endorsements with star ratings', defaultVisible: false, defaultOrder: 8 },
+  { key: 'contact', name: 'Contact & Socials', desc: 'Direct mail inquiry form and social channels', defaultVisible: true, defaultOrder: 9 }
 ];
 
 const SectionManagementPage = () => {
@@ -19,14 +19,21 @@ const SectionManagementPage = () => {
 
   const sections = data?.sections || {};
 
+  const orderedMetadata = [...DEFAULT_SECTION_METADATA].sort((a, b) => {
+    const orderA = sections[a.key]?.order ?? a.defaultOrder;
+    const orderB = sections[b.key]?.order ?? b.defaultOrder;
+    return orderA - orderB;
+  });
+
   const handleToggle = (key) => {
+    const defaultVis = DEFAULT_SECTION_METADATA.find(s => s.key === key)?.defaultVisible;
     updateData((prev) => ({
       ...prev,
       sections: {
         ...prev.sections,
         [key]: {
           ...(prev.sections?.[key] || {}),
-          visible: !(prev.sections?.[key]?.visible ?? DEFAULT_SECTION_METADATA.find(s => s.key === key)?.defaultVisible)
+          visible: !(prev.sections?.[key]?.visible ?? defaultVis)
         }
       }
     }));
@@ -43,6 +50,29 @@ const SectionManagementPage = () => {
         }
       }
     }));
+  };
+
+  const moveSection = (index, direction) => {
+    const targetIdx = index + direction;
+    if (targetIdx < 0 || targetIdx >= orderedMetadata.length) return;
+
+    const currentKey = orderedMetadata[index].key;
+    const swapKey = orderedMetadata[targetIdx].key;
+
+    updateData((prev) => {
+      const nextSections = { ...(prev.sections || {}) };
+      orderedMetadata.forEach((m, idx) => {
+        nextSections[m.key] = {
+          visible: prev.sections?.[m.key]?.visible ?? m.defaultVisible,
+          title: prev.sections?.[m.key]?.title || m.name,
+          order: idx + 1
+        };
+      });
+      nextSections[currentKey].order = targetIdx + 1;
+      nextSections[swapKey].order = index + 1;
+
+      return { ...prev, sections: nextSections };
+    });
   };
 
   return (
@@ -74,15 +104,15 @@ const SectionManagementPage = () => {
       <div className="glass-card p-6 sm:p-8 rounded-3xl border border-white/10 space-y-4">
         <div className="border-b border-white/5 pb-4">
           <h3 className="font-bebas text-2xl text-white tracking-wide">
-            PORTFOLIO SECTION TOGGLES
+            PORTFOLIO SECTION TOGGLES &amp; ORDERING
           </h3>
           <p className="text-xs text-white/50 font-light mt-0.5">
-            Turn sections on or off on your live website. Disabled sections are safely hidden without deleting their underlying data.
+            Reorder sections or turn them on and off on your live website. Disabled sections remain safely hidden without deleting underlying data.
           </p>
         </div>
 
         <div className="space-y-3">
-          {DEFAULT_SECTION_METADATA.map((meta, idx) => {
+          {orderedMetadata.map((meta, idx) => {
             const secData = sections[meta.key] || {};
             const isVisible = secData.visible ?? meta.defaultVisible;
 
@@ -122,7 +152,26 @@ const SectionManagementPage = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
+                <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
+                  <button
+                    type="button"
+                    onClick={() => moveSection(idx, -1)}
+                    disabled={idx === 0}
+                    className="p-2 rounded-lg bg-white/5 border border-white/10 text-white/50 hover:text-white disabled:opacity-20 transition-colors"
+                    title="Move Section Up"
+                  >
+                    <ArrowUp size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => moveSection(idx, 1)}
+                    disabled={idx === orderedMetadata.length - 1}
+                    className="p-2 rounded-lg bg-white/5 border border-white/10 text-white/50 hover:text-white disabled:opacity-20 transition-colors"
+                    title="Move Section Down"
+                  >
+                    <ArrowDown size={13} />
+                  </button>
+
                   <div className="flex items-center gap-1.5">
                     <span className="text-[11px] text-white/40 font-mono hidden md:inline">
                       Title:
@@ -132,7 +181,7 @@ const SectionManagementPage = () => {
                       value={secData.title || meta.name}
                       onChange={(e) => handleTitleChange(meta.key, e.target.value)}
                       placeholder="Custom Section Title"
-                      className="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs w-36 sm:w-44 focus:outline-none focus:border-[#FF7A00]"
+                      className="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs w-36 sm:w-40 focus:outline-none focus:border-[#FF7A00]"
                     />
                   </div>
 

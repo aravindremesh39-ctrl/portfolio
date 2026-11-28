@@ -1,13 +1,70 @@
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { execSync } from 'child_process';
+import { isReadOnlyEnvironment } from './dataManager.js';
+import { getAssetsDirPath } from './mediaManager.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
-
 const CONFIG_FILE = path.join(__dirname, 'data', 'githubConfig.json');
+
+// Concurrency lock to prevent accidental duplicate commits
+let isPublishLocked = false;
+
+/**
+ * Compute Git's exact SHA-1 blob hash ("blob <size>\0<content>")
+ */
+function computeGitBlobSha(buffer) {
+  const header = `blob ${buffer.length}\0`;
+  return crypto
+    .createHash('sha1')
+    .update(header)
+    .update(buffer)
+    .digest('hex');
+}
+
+/**
+ * Strip timestamps and transient flags to compare semantic portfolio content accurately
+ */
+function canonicalPortfolioContent(data) {
+  if (!data || typeof data !== 'object') return '';
+  const copy = JSON.parse(JSON.stringify(data));
+  if (copy.settings) {
+    delete copy.settings.lastSaved;
+    delete copy.settings.lastPublished;
+    delete copy.settings.hasUnpublishedChanges;
+  }
+  return JSON.stringify(copy);
+}
+
+/**
+ * Extract all /assets/... filenames referenced anywhere in portfolioData.json
+ */
+function extractReferencedAssetNames(obj, results = new Set()) {
+  if (!obj) return results;
+  if (typeof obj === 'string') {
+    const match = obj.match(/^\/assets\/([^?#]+)/);
+    if (match && match[1]) {
+      try {
+        results.add(decodeURIComponent(match[1]));
+      } catch (_) {
+        results.add(match[1]);
+      }
+    }
+    return results;
+  }
+  if (Array.isArray(obj)) {
+    obj.forEach((item) => extractReferencedAssetNames(item, results));
+    return results;
+  }
+  if (typeof obj === 'object') {
+    Object.values(obj).forEach((val) => extractReferencedAssetNames(val, results));
+  }
+  return results;
+}
 
 /**
  * Read GitHub configuration from environment variables, config file, or .env file
@@ -68,7 +125,7 @@ async function githubRequest(endpoint, { method = 'GET', body = null, token } = 
   const authToken = token || config.token;
 
   if (!authToken) {
-    throw new Error('GitHub Personal Access Token is missing. Please configure GITHUB_TOKEN in Settings or .env.');
+    throw new Error('GitHub Personal Access Token is missing. Please configure GITHUB_TOKEN in Settings, .env, or Vercel Environment Variables.');
   }
 
   const url = endpoint.startsWith('https://') ? endpoint : `https://api.github.com${endpoint}`;
@@ -107,21 +164,15 @@ export async function testGithubConnection() {
     return {
       connected: false,
       configured: false,
-      error: 'GITHUB_TOKEN is not set. Please provide a GitHub Personal Access Token in Settings or your .env file.',
+      error: 'GITHUB_TOKEN is not set. Add your Personal Access Token in Settings or environment variables.',
       config: { owner: config.owner, repo: config.repo, branch: config.branch }
     };
   }
 
   try {
-    // 1. Verify user / token
     const user = await githubRequest('/user');
-    
-    // 2. Verify repository access & permissions
     const repoInfo = await githubRequest(`/repos/${config.owner}/${config.repo}`);
-    
-    // 3. Verify branch exists
     const branchInfo = await githubRequest(`/repos/${config.owner}/${config.repo}/branches/${config.branch}`);
-
     const hasPushAccess = repoInfo.permissions ? (repoInfo.permissions.push || repoInfo.permissions.admin) : true;
 
     return {
@@ -142,7 +193,8 @@ export async function testGithubConnection() {
       branch: {
         name: config.branch,
         latestCommitSha: branchInfo.commit?.sha?.substring(0, 7) || ''
-      }
+      },
+      config: { owner: config.owner, repo: config.repo, branch: config.branch }
     };
   } catch (err) {
     return {
@@ -152,6 +204,42 @@ export async function testGithubConnection() {
       config: { owner: config.owner, repo: config.repo, branch: config.branch }
     };
   }
+}
+
+/**
+ * Fetch latest published JSON directly from GitHub (helpful on Vercel cold starts)
+ */
+export async function fetchRemotePortfolioJson() {
+  const config = getGithubConfig();
+  if (!config.token) return null;
+
+  try {
+    const fileData = await githubRequest(
+      `/repos/${config.owner}/${config.repo}/contents/src/data/portfolioData.json?ref=${encodeURIComponent(config.branch)}`
+    );
+    if (fileData?.content) {
+      const decoded = Buffer.from(fileData.content, 'base64').toString('utf8');
+      return JSON.parse(decoded);
+    }
+  } catch (_) {}
+  return null;
+}
+
+/**
+ * List assets from GitHub repository public/assets (to merge with local bundle on Vercel)
+ */
+export async function listGithubAssets() {
+  const config = getGithubConfig();
+  if (!config.token) return [];
+  try {
+    const items = await githubRequest(
+      `/repos/${config.owner}/${config.repo}/contents/public/assets?ref=${encodeURIComponent(config.branch)}`
+    );
+    if (Array.isArray(items)) {
+      return items.filter((item) => item.type === 'file');
+    }
+  } catch (_) {}
+  return [];
 }
 
 /**
@@ -168,14 +256,12 @@ export async function getDeploymentStatus() {
   }
 
   try {
-    // 1. Get latest commit on the target branch
     const branchData = await githubRequest(`/repos/${config.owner}/${config.repo}/branches/${config.branch}`);
     const latestCommit = branchData.commit;
     const commitSha = latestCommit.sha;
     const commitMessage = latestCommit.commit?.message || 'Latest commit';
     const commitDate = latestCommit.commit?.committer?.date || new Date().toISOString();
 
-    // 2. Check check-runs (Vercel uses GitHub Check Runs for deployment tracking)
     let vercelState = 'unknown';
     let targetUrl = '';
     let checkName = 'Vercel';
@@ -183,8 +269,7 @@ export async function getDeploymentStatus() {
     try {
       const checkRuns = await githubRequest(`/repos/${config.owner}/${config.repo}/commits/${commitSha}/check-runs`);
       if (checkRuns.check_runs && checkRuns.check_runs.length > 0) {
-        // Look for Vercel check run
-        const vercelCheck = checkRuns.check_runs.find(c => 
+        const vercelCheck = checkRuns.check_runs.find(c =>
           (c.name && c.name.toLowerCase().includes('vercel')) ||
           (c.app && c.app.name && c.app.name.toLowerCase().includes('vercel'))
         ) || checkRuns.check_runs[0];
@@ -201,7 +286,6 @@ export async function getDeploymentStatus() {
       }
     } catch (_) {}
 
-    // 3. Check commit statuses fallback
     if (vercelState === 'unknown') {
       try {
         const statuses = await githubRequest(`/repos/${config.owner}/${config.repo}/commits/${commitSha}/statuses`);
@@ -215,7 +299,6 @@ export async function getDeploymentStatus() {
       } catch (_) {}
     }
 
-    // 4. Check deployments API
     let deploymentUrl = '';
     try {
       const deployments = await githubRequest(`/repos/${config.owner}/${config.repo}/deployments?per_page=1`);
@@ -241,7 +324,7 @@ export async function getDeploymentStatus() {
         url: `https://github.com/${config.owner}/${config.repo}/commit/${commitSha}`
       },
       deployment: {
-        state: vercelState, // 'ready' | 'in_progress' | 'queued' | 'failed' | 'unknown'
+        state: vercelState,
         provider: checkName,
         url: deploymentUrl || targetUrl || `https://${config.repo}.vercel.app`
       }
@@ -256,167 +339,302 @@ export async function getDeploymentStatus() {
 }
 
 /**
- * Identify any newly created or modified media files in public/assets/
+ * Upload a single asset file directly to GitHub (used on Vercel serverless uploads)
  */
-function getModifiedAssets() {
-  const assetsDir = path.join(ROOT_DIR, 'public', 'assets');
-  if (!fs.existsSync(assetsDir)) return [];
+export async function uploadMediaToGithub({ filename, buffer, commitMessage }) {
+  const MAX_GITHUB_API_BYTES = 60 * 1024 * 1024;
+  if (buffer.length > MAX_GITHUB_API_BYTES) {
+    throw new Error(`File "${filename}" (${Math.round(buffer.length / (1024 * 1024))}MB) exceeds GitHub API single-file upload limit (60MB).`);
+  }
 
-  const modified = [];
+  const config = getGithubConfig();
+  const { owner, repo, branch } = config;
+  const repoPath = `public/assets/${filename}`;
 
-  // Check git status if git CLI is available
+  // Check if file already exists to obtain its SHA for update
+  let existingSha = undefined;
+  try {
+    const existing = await githubRequest(
+      `/repos/${owner}/${repo}/contents/${encodeURIComponent(repoPath).replace(/%2F/g, '/')}?ref=${encodeURIComponent(branch)}`
+    );
+    existingSha = existing?.sha;
+  } catch (_) {}
+
+  const res = await githubRequest(
+    `/repos/${owner}/${repo}/contents/${encodeURIComponent(repoPath).replace(/%2F/g, '/')}`,
+    {
+      method: 'PUT',
+      body: {
+        message: commitMessage || `Upload media asset ${filename} from admin dashboard`,
+        content: buffer.toString('base64'),
+        branch,
+        ...(existingSha ? { sha: existingSha } : {})
+      }
+    }
+  );
+
+  return {
+    success: true,
+    commitSha: res.commit?.sha?.substring(0, 7),
+    commitUrl: res.commit?.html_url,
+    path: `/${repoPath}`,
+    publicUrl: `/assets/${encodeURIComponent(filename)}`
+  };
+}
+
+/**
+ * Identify all local / temp media assets in public/assets/ that are missing or modified vs GitHub tree
+ */
+async function collectChangedMediaAssets({ owner, repo, branch, baseTreeSha, publishedObj }) {
+  const MAX_GITHUB_BLOB_BYTES = 65 * 1024 * 1024; // ~86MB base64 stays safely inside GitHub 100MB blob limit
+  const candidateFiles = new Map(); // repoRelativePath -> fullDiskPath
+
+  // 1. Check git status --porcelain if git CLI is present (captures newly uploaded unreferenced files too!)
   try {
     const gitOutput = execSync('git status --porcelain public/assets', {
       cwd: ROOT_DIR,
       encoding: 'utf8'
     });
-
-    const lines = gitOutput.trim().split('\n');
-    for (const line of lines) {
+    for (const line of gitOutput.trim().split('\n')) {
       if (!line.trim()) continue;
-      const status = line.substring(0, 2).trim();
-      const relativePath = line.substring(3).trim().replace(/"/g, '');
-      const fullPath = path.join(ROOT_DIR, relativePath);
-
+      const rel = line.substring(3).trim().replace(/^"|"$/g, '').replace(/\\/g, '/');
+      const fullPath = path.join(ROOT_DIR, rel);
       if (fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
-        const size = fs.statSync(fullPath).size;
-        // Don't commit huge video files via base64 API if over 25MB (GitHub blob limit)
-        if (size <= 25 * 1024 * 1024) {
-          const buffer = fs.readFileSync(fullPath);
-          modified.push({
-            path: relativePath.replace(/\\/g, '/'),
-            content: buffer.toString('base64'),
-            encoding: 'base64'
-          });
+        candidateFiles.set(rel, fullPath);
+      }
+    }
+  } catch (_) {}
+
+  // 2. Also inspect every /assets/... referenced in portfolioData.json (hero, projects, gallery, seo, testimonials)
+  const referenced = extractReferencedAssetNames(publishedObj);
+  const localAssetsDir = getAssetsDirPath();
+  for (const assetName of referenced) {
+    const tmpPath = path.join('/tmp/portfolio-cms-assets', assetName);
+    const localPath = path.join(localAssetsDir, assetName);
+    const diskPath = fs.existsSync(tmpPath) ? tmpPath : (fs.existsSync(localPath) ? localPath : null);
+    if (diskPath && fs.statSync(diskPath).isFile()) {
+      candidateFiles.set(`public/assets/${assetName}`, diskPath);
+    }
+  }
+
+  if (candidateFiles.size === 0) return [];
+
+  // 3. Fetch remote Git tree hashes so we ONLY upload files that actually differ or are missing on GitHub!
+  const remoteShaMap = new Map();
+  try {
+    const treeData = await githubRequest(`/repos/${owner}/${repo}/git/trees/${baseTreeSha}?recursive=1`);
+    if (Array.isArray(treeData?.tree)) {
+      for (const item of treeData.tree) {
+        if (item.path && item.path.startsWith('public/assets/')) {
+          remoteShaMap.set(item.path, item.sha);
         }
       }
     }
-  } catch (_) {
-    // If git CLI not available, fallback: nothing uncommitted
+  } catch (_) {}
+
+  const changedFiles = [];
+  for (const [repoPath, fullPath] of candidateFiles.entries()) {
+    const stat = fs.statSync(fullPath);
+    if (stat.size === 0) continue;
+
+    if (stat.size > MAX_GITHUB_BLOB_BYTES) {
+      throw new Error(
+        `Media asset "${path.basename(repoPath)}" (${Math.round(stat.size / (1024 * 1024))}MB) exceeds GitHub's 65MB API upload limit. Compress the video or push it manually via Git LFS.`
+      );
+    }
+
+    const buffer = fs.readFileSync(fullPath);
+    const localBlobSha = computeGitBlobSha(buffer);
+    const remoteBlobSha = remoteShaMap.get(repoPath);
+
+    if (localBlobSha !== remoteBlobSha) {
+      changedFiles.push({
+        path: repoPath,
+        content: buffer.toString('base64'),
+        encoding: 'base64'
+      });
+    }
   }
 
-  return modified;
+  return changedFiles;
 }
 
 /**
- * Publish updated content to GitHub repository via GitHub Git Data API
+ * Publish updated content + assets to GitHub repository via GitHub Git Data API.
+ * Includes duplicate-commit guard and concurrency locking.
  */
 export async function publishToGithub({ contentJson, commitMessage = 'Update portfolio content from admin dashboard' } = {}) {
-  const config = getGithubConfig();
-
-  if (!config.token) {
-    throw new Error('GitHub Personal Access Token is required to publish to GitHub. Please configure GITHUB_TOKEN in your .env or Vercel Environment Variables.');
+  if (isPublishLocked) {
+    const err = new Error('A publish operation is already in progress. Please wait for it to finish.');
+    err.status = 409;
+    throw err;
   }
 
-  const { owner, repo, branch } = config;
+  isPublishLocked = true;
 
-  // 1. Get latest commit SHA on the target branch
-  const refData = await githubRequest(`/repos/${owner}/${repo}/git/ref/heads/${branch}`);
-  const parentCommitSha = refData.object.sha;
+  try {
+    const config = getGithubConfig();
+    if (!config.token) {
+      throw new Error('GitHub Personal Access Token is required to publish to GitHub. Please configure GITHUB_TOKEN in Settings, .env, or Vercel Environment Variables.');
+    }
 
-  // 2. Get the commit to get its base tree
-  const parentCommit = await githubRequest(`/repos/${owner}/${repo}/git/commits/${parentCommitSha}`);
-  const baseTreeSha = parentCommit.tree.sha;
+    const { owner, repo, branch } = config;
+    const publishedObj = typeof contentJson === 'string' ? JSON.parse(contentJson) : contentJson;
 
-  // 3. Prepare files to commit
-  const filesToCommit = [];
+    // 1. Get latest commit SHA on the target branch
+    const refData = await githubRequest(`/repos/${owner}/${repo}/git/ref/heads/${branch}`);
+    const parentCommitSha = refData.object.sha;
 
-  // A. portfolioData.json
-  const jsonContent = typeof contentJson === 'string'
-    ? contentJson
-    : JSON.stringify(contentJson, null, 2);
+    // 2. Get the commit to get its base tree
+    const parentCommit = await githubRequest(`/repos/${owner}/${repo}/git/commits/${parentCommitSha}`);
+    const baseTreeSha = parentCommit.tree.sha;
 
-  filesToCommit.push({
-    path: 'src/data/portfolioData.json',
-    content: jsonContent,
-    encoding: 'utf-8'
-  });
+    // 3. Collect modified or new media assets in public/assets/
+    const modifiedAssets = await collectChangedMediaAssets({
+      owner,
+      repo,
+      branch,
+      baseTreeSha,
+      publishedObj
+    });
 
-  // B. Any modified / new media files in public/assets/
-  const modifiedAssets = getModifiedAssets();
-  for (const asset of modifiedAssets) {
-    filesToCommit.push(asset);
-  }
+    // 4. Duplicate commit protection: check if portfolioData.json on GitHub matches semantically
+    let jsonChanged = true;
+    try {
+      const remoteJson = await fetchRemotePortfolioJson();
+      if (remoteJson && canonicalPortfolioContent(remoteJson) === canonicalPortfolioContent(publishedObj)) {
+        jsonChanged = false;
+      }
+    } catch (_) {}
 
-  // 4. Create blobs for each file
-  const treeItems = [];
-  for (const file of filesToCommit) {
-    const blobData = await githubRequest(`/repos/${owner}/${repo}/git/blobs`, {
+    if (!jsonChanged && modifiedAssets.length === 0) {
+      return {
+        success: true,
+        skippedCommit: true,
+        noChanges: true,
+        commitSha: parentCommitSha.substring(0, 7),
+        fullCommitSha: parentCommitSha,
+        commitUrl: `https://github.com/${owner}/${repo}/commit/${parentCommitSha}`,
+        branch,
+        filesCommitted: [],
+        timestamp: new Date().toISOString(),
+        message: 'Live repository already matches your latest content. Duplicate commit prevented.'
+      };
+    }
+
+    // 5. Prepare files to commit
+    const filesToCommit = [];
+    if (jsonChanged) {
+      const formattedJson = typeof contentJson === 'string'
+        ? contentJson
+        : JSON.stringify(publishedObj, null, 2);
+      filesToCommit.push({
+        path: 'src/data/portfolioData.json',
+        content: formattedJson,
+        encoding: 'utf-8'
+      });
+    }
+
+    for (const asset of modifiedAssets) {
+      filesToCommit.push(asset);
+    }
+
+    // 6. Create blobs for each file
+    const treeItems = [];
+    for (const file of filesToCommit) {
+      const blobData = await githubRequest(`/repos/${owner}/${repo}/git/blobs`, {
+        method: 'POST',
+        body: {
+          content: file.content,
+          encoding: file.encoding || 'utf-8'
+        }
+      });
+
+      treeItems.push({
+        path: file.path,
+        mode: '100644',
+        type: 'blob',
+        sha: blobData.sha
+      });
+    }
+
+    // 7. Create new Git tree based on parent tree
+    const newTree = await githubRequest(`/repos/${owner}/${repo}/git/trees`, {
       method: 'POST',
       body: {
-        content: file.content,
-        encoding: file.encoding || 'utf-8'
+        base_tree: baseTreeSha,
+        tree: treeItems
       }
     });
 
-    treeItems.push({
-      path: file.path,
-      mode: '100644', // normal file
-      type: 'blob',
-      sha: blobData.sha
+    // 8. Create the commit
+    const newCommit = await githubRequest(`/repos/${owner}/${repo}/git/commits`, {
+      method: 'POST',
+      body: {
+        message: commitMessage,
+        tree: newTree.sha,
+        parents: [parentCommitSha]
+      }
     });
+
+    // 9. Update branch reference to point to new commit
+    await githubRequest(`/repos/${owner}/${repo}/git/refs/heads/${branch}`, {
+      method: 'PATCH',
+      body: {
+        sha: newCommit.sha,
+        force: false
+      }
+    });
+
+    return {
+      success: true,
+      skippedCommit: false,
+      noChanges: false,
+      commitSha: newCommit.sha.substring(0, 7),
+      fullCommitSha: newCommit.sha,
+      commitUrl: `https://github.com/${owner}/${repo}/commit/${newCommit.sha}`,
+      branch,
+      filesCommitted: filesToCommit.map(f => f.path),
+      timestamp: new Date().toISOString()
+    };
+  } finally {
+    isPublishLocked = false;
   }
-
-  // 5. Create new Git tree based on parent tree
-  const newTree = await githubRequest(`/repos/${owner}/${repo}/git/trees`, {
-    method: 'POST',
-    body: {
-      base_tree: baseTreeSha,
-      tree: treeItems
-    }
-  });
-
-  // 6. Create the commit
-  const newCommit = await githubRequest(`/repos/${owner}/${repo}/git/commits`, {
-    method: 'POST',
-    body: {
-      message: commitMessage,
-      tree: newTree.sha,
-      parents: [parentCommitSha]
-    }
-  });
-
-  // 7. Update branch reference to point to new commit
-  await githubRequest(`/repos/${owner}/${repo}/git/refs/heads/${branch}`, {
-    method: 'PATCH',
-    body: {
-      sha: newCommit.sha,
-      force: false
-    }
-  });
-
-  return {
-    success: true,
-    commitSha: newCommit.sha.substring(0, 7),
-    fullCommitSha: newCommit.sha,
-    commitUrl: `https://github.com/${owner}/${repo}/commit/${newCommit.sha}`,
-    branch,
-    filesCommitted: filesToCommit.map(f => f.path),
-    timestamp: new Date().toISOString()
-  };
 }
 
 /**
- * Save GitHub settings locally (stored in server/data/githubConfig.json and synced to .env)
+ * Save GitHub settings locally (never saved inside git repo files when read-only)
  */
 export function saveGithubConfigLocally({ token, owner, repo, branch }) {
-  const dataDir = path.join(__dirname, 'data');
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
+  if (!isReadOnlyEnvironment()) {
+    const dataDir = path.join(__dirname, 'data');
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+
+    // Preserve previous token if empty string passed and user only updated repo/branch
+    let existingToken = '';
+    if (!token && fs.existsSync(CONFIG_FILE)) {
+      try {
+        existingToken = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')).token || '';
+      } catch (_) {}
+    }
+
+    const finalToken = token !== undefined ? token : existingToken;
+
+    const config = {
+      token: finalToken,
+      owner: owner || 'aravindremesh39-ctrl',
+      repo: repo || 'portfolio',
+      branch: branch || 'main',
+      updatedAt: new Date().toISOString()
+    };
+
+    fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2), 'utf8');
   }
 
-  const config = {
-    token: token || '',
-    owner: owner || 'aravindremesh39-ctrl',
-    repo: repo || 'portfolio',
-    branch: branch || 'main',
-    updatedAt: new Date().toISOString()
-  };
-
-  fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2), 'utf8');
-
   // Update in-memory process.env
-  process.env.GITHUB_TOKEN = token || '';
+  if (token !== undefined) process.env.GITHUB_TOKEN = token;
   if (owner) process.env.GITHUB_OWNER = owner;
   if (repo) process.env.GITHUB_REPO = repo;
   if (branch) process.env.GITHUB_BRANCH = branch;

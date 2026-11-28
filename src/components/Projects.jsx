@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
 import { usePortfolio } from '../context/PortfolioContext';
+import { getCoverUrl, isVideoProject } from '../utils/mediaUtils';
 
 /* ─── Category definitions ─────────────────────────────────────────────── */
 const CATEGORIES = [
@@ -36,32 +37,38 @@ const pageVariants = {
   exit:    { opacity: 0, x: -30, transition: { duration: 0.25, ease: 'easeIn'  } },
 };
 
-/* ─── Helper: get first cover image safely ──────────────────────────────── */
-const getCover = (project) => {
-  const ci = project.coverImage;
-  if (Array.isArray(ci)) return ci[0];
-  return ci || '';
-};
-
 /* ─── Project Card ──────────────────────────────────────────────────────── */
 const ProjectCard = ({ project }) => {
   const navigate = useNavigate();
-  const cover = getCover(project);
+  const cover = getCoverUrl(project.coverImage);
+  const isVideo = isVideoProject(project);
 
   return (
     <motion.div
       variants={itemVariants}
-      className="group relative glass-card rounded-2xl overflow-hidden border border-white/10 hover:border-[#FF7A00]/50 flex flex-col transition-all duration-300"
+      className="group relative glass-card rounded-2xl overflow-hidden border border-white/10 hover:border-accentOrange/50 flex flex-col transition-all duration-300"
     >
       {/* Thumbnail */}
       <div
         className="relative aspect-[16/10] overflow-hidden bg-black/40 cursor-pointer"
-        onClick={() => navigate(`/projects/${project.slug}`)}
+        onClick={() => navigate(`/projects/${encodeURIComponent(project.slug)}`)}
       >
-        {project.type === 'video' ? (
-          <div className="w-full h-full flex items-center justify-center bg-black/60">
-            <Video size={40} className="text-[#FF7A00]/60" />
-          </div>
+        {isVideo ? (
+          <>
+            <video
+              src={cover}
+              muted
+              loop
+              autoPlay
+              playsInline
+              preload="metadata"
+              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full bg-accentOrange/90 text-white text-[9px] font-bold uppercase tracking-wider flex items-center gap-1 shadow-md">
+              <Video size={10} />
+              <span>VIDEO</span>
+            </div>
+          </>
         ) : (
           <img
             src={cover}
@@ -72,14 +79,14 @@ const ProjectCard = ({ project }) => {
         )}
 
         {/* Category badge */}
-        <div className="absolute top-3 left-3 z-10 px-3 py-1 rounded-full bg-[#0B0B0B]/80 backdrop-blur-md border border-white/15 text-[10px] uppercase tracking-widest font-semibold text-[#FF7A00]">
+        <div className="absolute top-3 left-3 z-10 px-3 py-1 rounded-full bg-darkBg/80 backdrop-blur-md border border-white/15 text-[10px] uppercase tracking-widest font-semibold text-accentOrange">
           {project.category}
         </div>
 
         {/* Hover overlay */}
-        <div className="absolute inset-0 bg-[#0B0B0B]/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
-          <span className="px-5 py-2.5 rounded-full bg-[#FF7A00] text-white font-bebas text-base tracking-widest flex items-center gap-2 shadow-orange-glow">
-            VIEW PROJECT <ArrowRight size={15} />
+        <div className="absolute inset-0 bg-darkBg/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+          <span className="px-5 py-2.5 rounded-full bg-accentOrange text-white font-bebas text-base tracking-widest flex items-center gap-2 shadow-orange-glow">
+            {isVideo ? 'WATCH & VIEW PROJECT' : 'VIEW PROJECT'} <ArrowRight size={15} />
           </span>
         </div>
       </div>
@@ -87,8 +94,8 @@ const ProjectCard = ({ project }) => {
       {/* Content */}
       <div className="p-5 flex flex-col flex-1 justify-between">
         <div>
-          <Link to={`/projects/${project.slug}`}>
-            <h3 className="font-bebas text-xl text-white tracking-wide group-hover:text-[#FF7A00] transition-colors mb-1 leading-tight line-clamp-1">
+          <Link to={`/projects/${encodeURIComponent(project.slug)}`}>
+            <h3 className="font-bebas text-xl text-white tracking-wide group-hover:text-accentOrange transition-colors mb-1 leading-tight line-clamp-1">
               {project.title}
             </h3>
           </Link>
@@ -99,15 +106,15 @@ const ProjectCard = ({ project }) => {
 
         <div className="flex items-center justify-between pt-3 border-t border-white/5">
           <div className="flex flex-wrap gap-1.5">
-            {project.tech.slice(0, 2).map((t) => (
+            {(project.tech || []).slice(0, 2).map((t) => (
               <span key={t} className="text-[10px] font-mono text-white/50 bg-white/5 px-2 py-0.5 rounded border border-white/5">
                 {t}
               </span>
             ))}
           </div>
           <Link
-            to={`/projects/${project.slug}`}
-            className="text-xs font-semibold text-[#FF7A00] uppercase tracking-wider flex items-center gap-1 hover:underline shrink-0 ml-2"
+            to={`/projects/${encodeURIComponent(project.slug)}`}
+            className="text-xs font-semibold text-accentOrange uppercase tracking-wider flex items-center gap-1 hover:underline shrink-0 ml-2"
           >
             Details <ArrowRight size={13} />
           </Link>
@@ -132,11 +139,11 @@ const CategoryCard = ({ cat, count, onClick }) => {
       <div className={`absolute inset-0 bg-gradient-to-br ${cat.color} opacity-0 group-hover:opacity-100 transition-opacity duration-400`} />
 
       {/* Orange corner accent */}
-      <div className="absolute top-0 right-0 w-12 h-12 bg-[#FF7A00]/10 rounded-bl-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+      <div className="absolute top-0 right-0 w-12 h-12 bg-accentOrange/10 rounded-bl-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
       {/* Icon */}
-      <div className="relative z-10 w-14 h-14 rounded-2xl bg-white/5 border border-white/10 group-hover:bg-[#FF7A00]/15 group-hover:border-[#FF7A00]/40 flex items-center justify-center transition-all duration-300">
-        <Icon size={26} className="text-white/60 group-hover:text-[#FF7A00] transition-colors duration-300" />
+      <div className="relative z-10 w-14 h-14 rounded-2xl bg-white/5 border border-white/10 group-hover:bg-accentOrange/15 group-hover:border-accentOrange/40 flex items-center justify-center transition-all duration-300">
+        <Icon size={26} className="text-white/60 group-hover:text-accentOrange transition-colors duration-300" />
       </div>
 
       {/* Label */}
@@ -146,13 +153,13 @@ const CategoryCard = ({ cat, count, onClick }) => {
 
       {/* Count */}
       {count > 0 && (
-        <span className="relative z-10 text-[10px] font-semibold uppercase tracking-widest text-white/35 group-hover:text-[#FF7A00]/80 transition-colors duration-300">
+        <span className="relative z-10 text-[10px] font-semibold uppercase tracking-widest text-white/35 group-hover:text-accentOrange/80 transition-colors duration-300">
           {count} {count === 1 ? 'project' : 'projects'}
         </span>
       )}
 
       {/* Bottom orange line */}
-      <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#FF7A00] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
+      <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-accentOrange scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
     </motion.button>
   );
 };
@@ -184,8 +191,8 @@ const Projects = () => {
   return (
     <section id="projects" className="relative py-24 overflow-hidden">
       {/* Ambient glow */}
-      <div className="absolute top-1/4 right-0 w-[500px] h-[500px] bg-[#FF7A00]/10 rounded-full blur-[180px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#FF7A00]/5 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-1/4 right-0 w-[500px] h-[500px] bg-accentOrange/10 rounded-full blur-[180px] pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-80 h-80 bg-accentOrange/5 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
 
@@ -195,10 +202,10 @@ const Projects = () => {
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FF7A00]/10 border border-[#FF7A00]/30 mb-4"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accentOrange/10 border border-accentOrange/30 mb-4"
           >
-            <Folder size={14} className="text-[#FF7A00]" />
-            <span className="text-xs uppercase tracking-[0.2em] font-semibold text-[#FF7A00]">
+            <Folder size={14} className="text-accentOrange" />
+            <span className="text-xs uppercase tracking-[0.2em] font-semibold text-accentOrange">
               FEATURED PORTFOLIO
             </span>
           </motion.div>
@@ -210,7 +217,7 @@ const Projects = () => {
             transition={{ delay: 0.1 }}
             className="font-bebas text-4xl sm:text-5xl md:text-6xl text-white tracking-tight leading-none"
           >
-            SELECTED <span className="text-[#FF7A00]">PROJECTS</span>
+            SELECTED <span className="text-accentOrange">PROJECTS</span>
           </motion.h2>
 
           <motion.p
@@ -272,11 +279,11 @@ const Projects = () => {
                   <div className="flex items-center gap-1.5 text-[11px] text-white/40 font-mono uppercase tracking-widest">
                     <span>Selected Projects</span>
                     <ChevronRight size={12} />
-                    <span className="text-[#FF7A00]">{activeLabel}</span>
+                    <span className="text-accentOrange">{activeLabel}</span>
                   </div>
                   <h3 className="font-bebas text-3xl sm:text-4xl text-white tracking-wide leading-none">
                     {activeLabel}
-                    <span className="ml-3 text-lg text-[#FF7A00]/70">
+                    <span className="ml-3 text-lg text-accentOrange/70">
                       ({categoryProjects.length})
                     </span>
                   </h3>
@@ -285,7 +292,7 @@ const Projects = () => {
                 {/* Back button */}
                 <button
                   onClick={() => setActiveCategory(null)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/5 border border-white/15 text-sm font-semibold text-white/80 hover:text-white hover:bg-[#FF7A00]/15 hover:border-[#FF7A00]/50 transition-all duration-300 self-start sm:self-auto"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/5 border border-white/15 text-sm font-semibold text-white/80 hover:text-white hover:bg-accentOrange/15 hover:border-accentOrange/50 transition-all duration-300 self-start sm:self-auto"
                 >
                   <ArrowLeft size={15} />
                   Back to Categories

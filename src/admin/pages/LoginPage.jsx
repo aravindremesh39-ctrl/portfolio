@@ -8,12 +8,11 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const { login, isAuthenticated } = useAuth();
 
-  const [username, setUsername] = useState('admin');
-  const [password, setPassword] = useState('adminPassword123!');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // If already logged in, redirect
   React.useEffect(() => {
     if (isAuthenticated) {
       navigate('/admin', { replace: true });
@@ -35,11 +34,7 @@ const LoginPage = () => {
     }
   };
 
-  const fillDefaultCredentials = () => {
-    setUsername('admin');
-    setPassword('adminPassword123!');
-    setError('');
-  };
+  const isLocalDev = import.meta.env.DEV;
 
   return (
     <div className="min-h-screen bg-[#0B0B0B] text-white flex flex-col justify-between p-6 relative overflow-hidden font-poppins selection:bg-[#FF7A00] selection:text-white">
@@ -79,23 +74,21 @@ const LoginPage = () => {
               ADMIN DASHBOARD
             </h1>
             <p className="text-xs text-white/50 max-w-xs mt-1">
-              Sign in to manage and customize your portfolio content, projects, and design.
+              Sign in with your administrator credentials to manage content and publish updates.
             </p>
           </div>
 
-          {/* Quick Credential Badge Helper */}
-          <div
-            onClick={fillDefaultCredentials}
-            className="mb-6 p-3.5 rounded-2xl bg-[#FF7A00]/10 border border-[#FF7A00]/30 cursor-pointer hover:bg-[#FF7A00]/15 transition-all text-left"
-          >
-            <div className="flex items-center justify-between text-[11px] font-semibold text-[#FF7A00] uppercase tracking-wider mb-1">
-              <span>Default Credentials (Click to Autofill)</span>
-              <span>🔑</span>
+          {isLocalDev && (
+            <div className="mb-6 p-3.5 rounded-2xl bg-[#FF7A00]/10 border border-[#FF7A00]/30 text-left">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-[#FF7A00] uppercase tracking-wider mb-1">
+                <span>Local Development Mode</span>
+                <span>🔐</span>
+              </div>
+              <p className="text-[11px] text-white/70 font-light">
+                Sign in with your configured admin account (or set <code className="text-white font-mono">ADMIN_PASSWORD</code> in Vercel for production).
+              </p>
             </div>
-            <p className="text-[11px] text-white/70 font-mono">
-              Username: <strong className="text-white">admin</strong> • Password: <strong className="text-white">adminPassword123!</strong>
-            </p>
-          </div>
+          )}
 
           {error && (
             <motion.div
@@ -119,6 +112,7 @@ const LoginPage = () => {
                 <input
                   type="text"
                   required
+                  autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Enter username"
@@ -136,6 +130,7 @@ const LoginPage = () => {
                 <input
                   type="password"
                   required
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter password"

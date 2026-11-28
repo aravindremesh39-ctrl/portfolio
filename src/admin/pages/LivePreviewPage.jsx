@@ -111,7 +111,7 @@ const LivePreviewPage = () => {
               <span className="w-2.5 h-2.5 rounded-full bg-green-500/50" />
             </div>
             <span className="font-mono text-[10px] truncate max-w-xs">
-              http://localhost:5173/?preview=true (Active Draft)
+              {typeof window !== 'undefined' ? `${window.location.origin}/?preview=true` : '/?preview=true'} (Active Draft)
             </span>
             <span className="text-[10px] text-[#FF7A00] font-semibold">PREVIEW MODE</span>
           </div>

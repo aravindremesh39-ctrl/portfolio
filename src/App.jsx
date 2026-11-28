@@ -11,6 +11,7 @@ import GalaxyBackground from './components/GalaxyBackground';
 // Context Providers
 import { AuthProvider } from './context/AuthContext';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
+import { applyThemeToDocument } from './utils/themeUtils';
 
 // Admin Architecture
 import ProtectedRoute from './admin/components/ProtectedRoute';
@@ -40,10 +41,32 @@ const AppContent = () => {
   const location = useLocation();
   const isAdmin = location.pathname.startsWith('/admin');
   const { data } = usePortfolio();
+  const design = data?.design || {};
+  const seo = data?.seo || {};
+
+  // Sync dynamic theme colors to :root CSS custom properties immediately
+  useEffect(() => {
+    applyThemeToDocument(design, isAdmin);
+  }, [design, isAdmin]);
+
+  // Sync dynamic SEO document title and meta description on public pages
+  useEffect(() => {
+    if (isAdmin) {
+      document.title = 'Portfolio Admin CMS | Aravind Ramesh';
+      return;
+    }
+    if (seo.title) {
+      document.title = seo.title;
+    }
+    if (seo.description) {
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) metaDesc.setAttribute('content', seo.description);
+    }
+  }, [seo.title, seo.description, isAdmin]);
 
   // Lenis Smooth Scroll Initialization for Public Website
   useEffect(() => {
-    if (isAdmin) return; // Disable Lenis inside Admin Dashboard for snappy standard input/table scrolling
+    if (isAdmin) return;
 
     const lenis = new Lenis({
       duration: 1.0,
@@ -64,18 +87,13 @@ const AppContent = () => {
     };
   }, [isAdmin]);
 
-  // Apply custom design styling if configured
-  const design = data?.design || {};
-
   return (
     <div
-      className="relative bg-[#0B0B0B] text-white min-h-screen selection:bg-[#FF7A00] selection:text-white font-poppins"
-      style={{
-        '--color-primary': design.primaryColor || '#FF7A00',
-        '--color-primary-bright': design.brightColor || '#FF8A1F',
-        '--color-primary-dark': design.darkColor || '#C95F00',
-        '--color-bg': design.bgColor || '#0B0B0B'
-      }}
+      className={`relative text-white min-h-screen font-poppins ${
+        isAdmin
+          ? 'bg-[#0B0B0B] selection:bg-[#FF7A00] selection:text-white'
+          : 'bg-darkBg selection:bg-accentOrange selection:text-white'
+      }`}
     >
       {/* Premium Smooth Custom Cursor (Only on Public site for optimal form UX in admin) */}
       {!isAdmin && design.enableCustomCursor !== false && <CustomCursor />}

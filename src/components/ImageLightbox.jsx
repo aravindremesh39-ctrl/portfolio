@@ -4,20 +4,13 @@ import { X, ZoomIn } from 'lucide-react';
 
 /**
  * ImageLightbox – premium fullscreen image viewer.
- *
- * Props:
- *   image   {string|null}  – src of the image to show; null = closed
- *   alt     {string}       – accessible alt text
- *   onClose {function}     – called when the lightbox should close
  */
 const ImageLightbox = ({ image, alt = 'Project image', onClose }) => {
-  // ESC key handler
   const handleKey = useCallback(
     (e) => { if (e.key === 'Escape') onClose(); },
     [onClose]
   );
 
-  // Lock / unlock body scroll and bind ESC key
   useEffect(() => {
     if (!image) return;
     document.body.style.overflow = 'hidden';
@@ -31,7 +24,6 @@ const ImageLightbox = ({ image, alt = 'Project image', onClose }) => {
   return (
     <AnimatePresence>
       {image && (
-        /* ── Backdrop ── */
         <motion.div
           key="lightbox-backdrop"
           initial={{ opacity: 0 }}
@@ -50,7 +42,6 @@ const ImageLightbox = ({ image, alt = 'Project image', onClose }) => {
           role="dialog"
           aria-label="Image lightbox"
         >
-          {/* ── Close button ── */}
           <motion.button
             initial={{ opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -59,17 +50,16 @@ const ImageLightbox = ({ image, alt = 'Project image', onClose }) => {
             onClick={(e) => { e.stopPropagation(); onClose(); }}
             className="absolute top-5 right-5 sm:top-7 sm:right-7
                        w-11 h-11 rounded-full
-                       bg-white/10 hover:bg-[#FF7A00]
-                       border border-white/20 hover:border-[#FF7A00]
+                       bg-white/10 hover:bg-accentOrange
+                       border border-white/20 hover:border-accentOrange
                        text-white flex items-center justify-center
                        shadow-xl transition-colors duration-200
-                       focus:outline-none focus:ring-2 focus:ring-[#FF7A00]"
+                       focus:outline-none focus:ring-2 focus:ring-accentOrange"
             aria-label="Close lightbox"
           >
             <X size={20} strokeWidth={2.5} />
           </motion.button>
 
-          {/* ── Image container ── */}
           <motion.div
             key={image}
             initial={{ opacity: 0, scale: 0.82, y: 24 }}
@@ -80,7 +70,7 @@ const ImageLightbox = ({ image, alt = 'Project image', onClose }) => {
             className="relative flex items-center justify-center
                        max-w-[92vw] max-h-[88vh]
                        rounded-2xl overflow-hidden"
-            style={{ boxShadow: '0 0 80px rgba(255,122,0,0.18), 0 40px 120px rgba(0,0,0,0.6)' }}
+            style={{ boxShadow: '0 0 80px rgba(var(--theme-primary-commas, 255, 122, 0), 0.18), 0 40px 120px rgba(0,0,0,0.6)' }}
           >
             <img
               src={image}
@@ -91,7 +81,6 @@ const ImageLightbox = ({ image, alt = 'Project image', onClose }) => {
                          border border-white/10"
             />
 
-            {/* Subtle hint strip at the bottom */}
             <div className="absolute bottom-0 inset-x-0 h-10
                             bg-gradient-to-t from-black/60 to-transparent
                             flex items-end justify-center pb-2

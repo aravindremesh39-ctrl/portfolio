@@ -1,21 +1,51 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { hashPassword } from './authHelper.js';
+import { hashPassword, verifyPassword, verifySignedToken } from './authHelper.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const DATA_DIR = path.join(__dirname, 'data');
-const PUBLISHED_FILE = path.join(DATA_DIR, 'portfolioData.json');
-const DRAFT_FILE = path.join(DATA_DIR, 'draftData.json');
-const AUTH_FILE = path.join(DATA_DIR, 'auth.json');
-const SESSIONS_FILE = path.join(DATA_DIR, 'sessions.json');
+const REPO_DATA_DIR = path.join(__dirname, 'data');
+const TMP_DATA_DIR = '/tmp/portfolio-cms-data';
 const STATIC_DATA_FILE = path.join(__dirname, '..', 'src', 'data', 'portfolioData.json');
 
-// Ensure data directory exists
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+// Determine whether repository directory is writable (localhost) or read-only (Vercel serverless)
+let IS_READ_ONLY_FS = false;
+let ACTIVE_DATA_DIR = REPO_DATA_DIR;
+
+try {
+  if (!fs.existsSync(REPO_DATA_DIR)) {
+    fs.mkdirSync(REPO_DATA_DIR, { recursive: true });
+  }
+  const probeFile = path.join(REPO_DATA_DIR, `.write_probe_${process.pid}`);
+  fs.writeFileSync(probeFile, 'ok', 'utf-8');
+  fs.unlinkSync(probeFile);
+} catch (_) {
+  IS_READ_ONLY_FS = true;
+  ACTIVE_DATA_DIR = TMP_DATA_DIR;
+  try {
+    if (!fs.existsSync(ACTIVE_DATA_DIR)) {
+      fs.mkdirSync(ACTIVE_DATA_DIR, { recursive: true });
+    }
+  } catch (__) {}
 }
+
+export const isReadOnlyEnvironment = () => IS_READ_ONLY_FS;
+
+/**
+ * Atomic file write so watchers/readers never observe a half-written 0-byte file
+ */
+function writeAtomicSync(targetPath, content) {
+  const dir = path.dirname(targetPath);
+  const tmpPath = path.join(dir, `.tmp_${path.basename(targetPath)}_${Date.now()}_${process.pid}`);
+  fs.writeFileSync(tmpPath, content, 'utf-8');
+  fs.renameSync(tmpPath, targetPath);
+}
+
+const PUBLISHED_FILE = path.join(ACTIVE_DATA_DIR, 'portfolioData.json');
+const DRAFT_FILE = path.join(ACTIVE_DATA_DIR, 'draftData.json');
+const AUTH_FILE = path.join(ACTIVE_DATA_DIR, 'auth.json');
+const SESSIONS_FILE = path.join(ACTIVE_DATA_DIR, 'sessions.json');
 
 // Default extensions for services, testimonials, process, design, seo, sections
 const DEFAULT_EXTENSIONS = {
@@ -125,11 +155,18 @@ const DEFAULT_EXTENSIONS = {
 };
 
 /**
- * Build initial master data from portfolioData.js
+ * Load canonical bundled static JSON (works in both localhost and Vercel)
  */
 async function loadBaseStaticData() {
-  const mod = await import('../src/data/portfolioData.js');
-  const base = mod.portfolioData || {};
+  let base = {};
+  try {
+    if (fs.existsSync(STATIC_DATA_FILE)) {
+      base = JSON.parse(fs.readFileSync(STATIC_DATA_FILE, 'utf-8'));
+    }
+  } catch (err) {
+    console.warn('Fallback loading base static data:', err.message);
+  }
+
   return {
     ...base,
     services: base.services || DEFAULT_EXTENSIONS.services,
@@ -143,39 +180,55 @@ async function loadBaseStaticData() {
 }
 
 /**
- * Initialize files on startup if missing
+ * Initialize files safely (handles read-only serverless gracefully)
  */
 export async function initializeDataStore() {
-  // 1. Initialize Auth
-  if (!fs.existsSync(AUTH_FILE)) {
-    const { hash, salt } = hashPassword('adminPassword123!');
-    const defaultAuth = {
-      username: 'admin',
-      name: 'Aravind Ramesh',
-      email: 'aravindmr1347@gmail.com',
-      salt,
-      hash,
-      createdAt: new Date().toISOString()
-    };
-    fs.writeFileSync(AUTH_FILE, JSON.stringify(defaultAuth, null, 2), 'utf-8');
-  }
+  try {
+    if (!fs.existsSync(ACTIVE_DATA_DIR)) {
+      fs.mkdirSync(ACTIVE_DATA_DIR, { recursive: true });
+    }
 
-  // 2. Initialize Sessions
-  if (!fs.existsSync(SESSIONS_FILE)) {
-    fs.writeFileSync(SESSIONS_FILE, JSON.stringify({}, null, 2), 'utf-8');
-  }
+    // 1. Initialize Auth if file doesn't exist yet
+    if (!fs.existsSync(AUTH_FILE)) {
+      const defaultPass = process.env.ADMIN_PASSWORD || 'adminPassword123!';
+      const defaultUser = process.env.ADMIN_USERNAME || 'admin';
+      const { hash, salt } = hashPassword(defaultPass);
+      const defaultAuth = {
+        username: defaultUser,
+        name: 'Aravind Ramesh',
+        email: 'aravindmr1347@gmail.com',
+        salt,
+        hash,
+        createdAt: new Date().toISOString()
+      };
+      fs.writeFileSync(AUTH_FILE, JSON.stringify(defaultAuth, null, 2), 'utf-8');
+    }
 
-  // 3. Initialize Published & Draft data
-  if (!fs.existsSync(PUBLISHED_FILE)) {
-    const initialData = await loadBaseStaticData();
-    fs.writeFileSync(PUBLISHED_FILE, JSON.stringify(initialData, null, 2), 'utf-8');
-    fs.writeFileSync(DRAFT_FILE, JSON.stringify(initialData, null, 2), 'utf-8');
-    try {
-      fs.writeFileSync(STATIC_DATA_FILE, JSON.stringify(initialData, null, 2), 'utf-8');
-    } catch (_) {}
-  } else if (!fs.existsSync(DRAFT_FILE)) {
-    const pub = fs.readFileSync(PUBLISHED_FILE, 'utf-8');
-    fs.writeFileSync(DRAFT_FILE, pub, 'utf-8');
+    // 2. Initialize Sessions
+    if (!fs.existsSync(SESSIONS_FILE)) {
+      fs.writeFileSync(SESSIONS_FILE, JSON.stringify({}, null, 2), 'utf-8');
+    }
+
+    // 3. Initialize Published & Draft data
+    if (!fs.existsSync(PUBLISHED_FILE)) {
+      const repoPub = path.join(REPO_DATA_DIR, 'portfolioData.json');
+      const initialData = fs.existsSync(repoPub)
+        ? JSON.parse(fs.readFileSync(repoPub, 'utf-8'))
+        : await loadBaseStaticData();
+
+      fs.writeFileSync(PUBLISHED_FILE, JSON.stringify(initialData, null, 2), 'utf-8');
+      fs.writeFileSync(DRAFT_FILE, JSON.stringify(initialData, null, 2), 'utf-8');
+      if (!IS_READ_ONLY_FS) {
+        try {
+          fs.writeFileSync(STATIC_DATA_FILE, JSON.stringify(initialData, null, 2), 'utf-8');
+        } catch (_) {}
+      }
+    } else if (!fs.existsSync(DRAFT_FILE)) {
+      const pub = fs.readFileSync(PUBLISHED_FILE, 'utf-8');
+      fs.writeFileSync(DRAFT_FILE, pub, 'utf-8');
+    }
+  } catch (err) {
+    console.warn('initializeDataStore notice:', err.message);
   }
 }
 
@@ -185,12 +238,13 @@ export async function initializeDataStore() {
 export async function getPublishedData() {
   await initializeDataStore();
   try {
-    const raw = fs.readFileSync(PUBLISHED_FILE, 'utf-8');
-    return JSON.parse(raw);
+    if (fs.existsSync(PUBLISHED_FILE)) {
+      return JSON.parse(fs.readFileSync(PUBLISHED_FILE, 'utf-8'));
+    }
   } catch (err) {
     console.error('Error reading published data:', err);
-    return await loadBaseStaticData();
   }
+  return await loadBaseStaticData();
 }
 
 /**
@@ -199,12 +253,13 @@ export async function getPublishedData() {
 export async function getDraftData() {
   await initializeDataStore();
   try {
-    const raw = fs.readFileSync(DRAFT_FILE, 'utf-8');
-    return JSON.parse(raw);
+    if (fs.existsSync(DRAFT_FILE)) {
+      return JSON.parse(fs.readFileSync(DRAFT_FILE, 'utf-8'));
+    }
   } catch (err) {
     console.error('Error reading draft data:', err);
-    return await getPublishedData();
   }
+  return await getPublishedData();
 }
 
 /**
@@ -223,35 +278,45 @@ export async function saveDraftData(data) {
       hasUnpublishedChanges: true
     }
   };
-  fs.writeFileSync(DRAFT_FILE, JSON.stringify(updatedDraft, null, 2), 'utf-8');
+  try {
+    fs.writeFileSync(DRAFT_FILE, JSON.stringify(updatedDraft, null, 2), 'utf-8');
+  } catch (err) {
+    console.warn('Draft file write warning:', err.message);
+  }
   return updatedDraft;
 }
 
 /**
- * Publish draft data to production
+ * Publish draft data (accepts optional overrideData payload so serverless publishes accurately)
  */
-export async function publishData() {
+export async function publishData(overrideData = null) {
   await initializeDataStore();
-  const draft = await getDraftData();
+  const sourceDraft = overrideData ? { ...(await getDraftData()), ...overrideData } : await getDraftData();
   const now = new Date().toISOString();
   const published = {
-    ...draft,
+    ...sourceDraft,
     settings: {
-      ...(draft.settings || {}),
+      ...(sourceDraft.settings || {}),
       lastSaved: now,
       lastPublished: now,
       hasUnpublishedChanges: false
     }
   };
 
-  fs.writeFileSync(PUBLISHED_FILE, JSON.stringify(published, null, 2), 'utf-8');
-  fs.writeFileSync(DRAFT_FILE, JSON.stringify(published, null, 2), 'utf-8');
-
-  // Also sync to src/data/portfolioData.json for static bundle fallback
   try {
-    fs.writeFileSync(STATIC_DATA_FILE, JSON.stringify(published, null, 2), 'utf-8');
+    writeAtomicSync(PUBLISHED_FILE, JSON.stringify(published, null, 2));
+    writeAtomicSync(DRAFT_FILE, JSON.stringify(published, null, 2));
   } catch (err) {
-    console.warn('Could not write static data file:', err.message);
+    console.warn('Server data file write warning:', err.message);
+  }
+
+  // Sync to src/data/portfolioData.json locally when filesystem is writable
+  if (!IS_READ_ONLY_FS) {
+    try {
+      writeAtomicSync(STATIC_DATA_FILE, JSON.stringify(published, null, 2));
+    } catch (err) {
+      console.warn('Could not write static data file:', err.message);
+    }
   }
 
   return published;
@@ -270,7 +335,9 @@ export async function revertDraftData() {
       hasUnpublishedChanges: false
     }
   };
-  fs.writeFileSync(DRAFT_FILE, JSON.stringify(reverted, null, 2), 'utf-8');
+  try {
+    fs.writeFileSync(DRAFT_FILE, JSON.stringify(reverted, null, 2), 'utf-8');
+  } catch (_) {}
   return reverted;
 }
 
@@ -286,10 +353,12 @@ export async function resetToDefaultData() {
     hasUnpublishedChanges: false
   };
 
-  fs.writeFileSync(PUBLISHED_FILE, JSON.stringify(initialData, null, 2), 'utf-8');
-  fs.writeFileSync(DRAFT_FILE, JSON.stringify(initialData, null, 2), 'utf-8');
   try {
-    fs.writeFileSync(STATIC_DATA_FILE, JSON.stringify(initialData, null, 2), 'utf-8');
+    fs.writeFileSync(PUBLISHED_FILE, JSON.stringify(initialData, null, 2), 'utf-8');
+    fs.writeFileSync(DRAFT_FILE, JSON.stringify(initialData, null, 2), 'utf-8');
+    if (!IS_READ_ONLY_FS) {
+      fs.writeFileSync(STATIC_DATA_FILE, JSON.stringify(initialData, null, 2), 'utf-8');
+    }
   } catch (_) {}
 
   return initialData;
@@ -297,13 +366,51 @@ export async function resetToDefaultData() {
 
 /**
  * Auth user & session operations
+ * Supports environment-configured ADMIN_USERNAME/ADMIN_PASSWORD on Vercel as well as local auth.json
  */
 export function getAuthInfo() {
-  if (!fs.existsSync(AUTH_FILE)) return null;
-  return JSON.parse(fs.readFileSync(AUTH_FILE, 'utf-8'));
+  // Always prioritize Vercel/Env credentials if explicitly configured
+  if (process.env.ADMIN_PASSWORD) {
+    const envUser = process.env.ADMIN_USERNAME || 'admin';
+    const { hash, salt } = hashPassword(process.env.ADMIN_PASSWORD);
+    return {
+      username: envUser,
+      name: 'Aravind Ramesh',
+      email: 'aravindmr1347@gmail.com',
+      salt,
+      hash
+    };
+  }
+
+  if (fs.existsSync(AUTH_FILE)) {
+    try {
+      return JSON.parse(fs.readFileSync(AUTH_FILE, 'utf-8'));
+    } catch (_) {}
+  }
+
+  // Fallback ephemeral default
+  const { hash, salt } = hashPassword('adminPassword123!');
+  return {
+    username: 'admin',
+    name: 'Aravind Ramesh',
+    email: 'aravindmr1347@gmail.com',
+    salt,
+    hash
+  };
+}
+
+export function verifyAdminCredentials(username, password) {
+  const auth = getAuthInfo();
+  if (!auth || username !== auth.username) return null;
+  const isValid = verifyPassword(password, auth.salt, auth.hash);
+  if (!isValid) return null;
+  return { username: auth.username, name: auth.name, email: auth.email };
 }
 
 export function updateAuthPassword(newPassword) {
+  if (IS_READ_ONLY_FS) {
+    throw new Error('On Vercel deployments, update the ADMIN_PASSWORD environment variable in Vercel Settings.');
+  }
   const current = getAuthInfo();
   const { hash, salt } = hashPassword(newPassword);
   const updated = {
@@ -330,12 +437,27 @@ export function saveSession(token, userData, ttlHours = 48) {
     email: userData.email,
     expiresAt
   };
-  fs.writeFileSync(SESSIONS_FILE, JSON.stringify(sessions, null, 2), 'utf-8');
+  try {
+    fs.writeFileSync(SESSIONS_FILE, JSON.stringify(sessions, null, 2), 'utf-8');
+  } catch (_) {}
   return expiresAt;
 }
 
 export function getSession(token) {
-  if (!token || !fs.existsSync(SESSIONS_FILE)) return null;
+  if (!token) return null;
+
+  // 1. Verify stateless HMAC-signed session token first (works seamlessly on Vercel)
+  const signedPayload = verifySignedToken(token);
+  if (signedPayload) {
+    return {
+      username: signedPayload.username,
+      name: signedPayload.name,
+      email: signedPayload.email
+    };
+  }
+
+  // 2. Backwards compatible lookup in local sessions.json
+  if (!fs.existsSync(SESSIONS_FILE)) return null;
   try {
     const sessions = JSON.parse(fs.readFileSync(SESSIONS_FILE, 'utf-8'));
     const session = sessions[token];
@@ -355,7 +477,9 @@ export function destroySession(token) {
   if (!token || !fs.existsSync(SESSIONS_FILE)) return;
   try {
     const sessions = JSON.parse(fs.readFileSync(SESSIONS_FILE, 'utf-8'));
-    delete sessions[token];
-    fs.writeFileSync(SESSIONS_FILE, JSON.stringify(sessions, null, 2), 'utf-8');
+    if (sessions[token]) {
+      delete sessions[token];
+      fs.writeFileSync(SESSIONS_FILE, JSON.stringify(sessions, null, 2), 'utf-8');
+    }
   } catch (_) {}
 }

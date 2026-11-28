@@ -1,17 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Image, Upload, Search, Check, X, File, Film } from 'lucide-react';
+import { Image, Upload, Search, Check, X, File, Video } from 'lucide-react';
+import { uploadMediaFile } from '../../utils/uploadMediaHelper';
+import { isVideoUrl } from '../../utils/mediaUtils';
 
 const MediaPickerModal = ({ isOpen, onClose, onSelect, title = 'Select Media Asset' }) => {
   const [media, setMedia] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [filterType, setFilterType] = useState('all');
   const [selectedItem, setSelectedItem] = useState(null);
+  const [selectedPreviewUrl, setSelectedPreviewUrl] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadError, setUploadError] = useState(null);
 
   useEffect(() => {
     if (!isOpen) return;
+    setUploadError(null);
     fetchMedia();
   }, [isOpen]);
 
@@ -35,52 +41,36 @@ const MediaPickerModal = ({ isOpen, onClose, onSelect, title = 'Select Media Ass
 
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
     setIsUploading(true);
+    setUploadProgress(0);
     setUploadError(null);
 
     try {
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const token = localStorage.getItem('admin_token');
-          const res = await fetch('/api/admin/media/upload', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify({
-              filename: file.name,
-              base64: reader.result
-            })
-          });
+      const token = localStorage.getItem('admin_token');
+      const savedFile = await uploadMediaFile(file, token, (pct) => {
+        setUploadProgress(pct);
+      });
 
-          if (!res.ok) {
-            const err = await res.json();
-            throw new Error(err.error || 'Upload failed');
-          }
-
-          const data = await res.json();
-          await fetchMedia();
-          setSelectedItem(data.file.url);
-        } catch (err) {
-          setUploadError(err.message);
-        } finally {
-          setIsUploading(false);
-        }
-      };
-      reader.readAsDataURL(file);
+      setMedia((prev) => [savedFile, ...prev.filter((f) => f.name !== savedFile.name)]);
+      setSelectedItem(savedFile.path || savedFile.url);
+      setSelectedPreviewUrl(savedFile.previewUrl || savedFile.url);
+      await fetchMedia();
     } catch (err) {
-      setUploadError(err.message);
+      setUploadError(err.message || 'Upload failed');
+    } finally {
       setIsUploading(false);
+      setUploadProgress(0);
     }
   };
 
-  const filteredMedia = media.filter(item =>
-    item.name.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredMedia = media.filter((item) => {
+    const matchesSearch = item.name.toLowerCase().includes(search.toLowerCase());
+    const matchesType = filterType === 'all' || item.type === filterType;
+    return matchesSearch && matchesType;
+  });
 
   if (!isOpen) return null;
 
@@ -114,7 +104,7 @@ const MediaPickerModal = ({ isOpen, onClose, onSelect, title = 'Select Media Ass
                   {title}
                 </h3>
                 <p className="text-[11px] text-white/50">
-                  Select an asset from public/assets or upload a new file
+                  Select an image or video asset, or upload a new file (up to 65MB)
                 </p>
               </div>
             </div>
@@ -127,7 +117,7 @@ const MediaPickerModal = ({ isOpen, onClose, onSelect, title = 'Select Media Ass
             </button>
           </div>
 
-          {/* Controls: Search & Upload */}
+          {/* Controls: Search, Filter & Upload */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 my-4">
             <div className="relative flex-1">
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
@@ -140,12 +130,29 @@ const MediaPickerModal = ({ isOpen, onClose, onSelect, title = 'Select Media Ass
               />
             </div>
 
-            <label className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FF7A00]/15 border border-[#FF7A00]/40 text-[#FF7A00] hover:bg-[#FF7A00] hover:text-white text-xs font-semibold cursor-pointer transition-colors shadow-sm shrink-0">
+            <div className="flex items-center gap-1.5">
+              {['all', 'image', 'video'].map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setFilterType(t)}
+                  className={`px-3 py-2 rounded-xl text-[10px] font-semibold uppercase tracking-wider transition-all ${
+                    filterType === t
+                      ? 'bg-[#FF7A00] text-white'
+                      : 'bg-white/5 border border-white/10 text-white/60 hover:text-white'
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+
+            <label className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FF7A00]/15 border border-[#FF7A00]/40 text-[#FF7A00] hover:bg-[#FF7A00] hover:text-white text-xs font-semibold transition-colors shadow-sm shrink-0 ${isUploading ? 'opacity-60 cursor-wait' : 'cursor-pointer'}`}>
               <Upload size={15} />
-              <span>{isUploading ? 'Uploading...' : 'Upload New Asset'}</span>
+              <span>{isUploading ? `Uploading ${uploadProgress}%` : 'Upload Asset'}</span>
               <input
                 type="file"
-                accept="image/*,video/*"
+                accept="image/*,video/*,.mp4,.webm,.mov,.m4v,.ogg"
                 onChange={handleFileUpload}
                 disabled={isUploading}
                 className="hidden"
@@ -154,13 +161,13 @@ const MediaPickerModal = ({ isOpen, onClose, onSelect, title = 'Select Media Ass
           </div>
 
           {uploadError && (
-            <div className="mb-3 px-4 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs">
+            <div className="mb-3 px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs">
               {uploadError}
             </div>
           )}
 
           {/* Media Grid */}
-          <div className="flex-1 overflow-y-auto pr-1 min-h-[300px]">
+          <div className="flex-1 overflow-y-auto pr-1 min-h-[280px]">
             {loading ? (
               <div className="flex items-center justify-center h-52 text-white/40 text-xs">
                 <span className="w-5 h-5 rounded-full border-2 border-[#FF7A00] border-t-transparent animate-spin mr-2" />
@@ -169,16 +176,21 @@ const MediaPickerModal = ({ isOpen, onClose, onSelect, title = 'Select Media Ass
             ) : filteredMedia.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-52 text-white/40 text-xs">
                 <File size={32} className="mb-2 opacity-40" />
-                <span>No media found matching "{search}"</span>
+                <span>No media found matching current filter</span>
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
                 {filteredMedia.map((item) => {
-                  const isSelected = selectedItem === item.url;
+                  const targetPath = item.path || item.url;
+                  const src = item.previewUrl || item.url;
+                  const isSelected = selectedItem === targetPath || selectedItem === item.url;
                   return (
                     <div
                       key={item.id}
-                      onClick={() => setSelectedItem(item.url)}
+                      onClick={() => {
+                        setSelectedItem(targetPath);
+                        setSelectedPreviewUrl(src);
+                      }}
                       className={`group relative rounded-2xl overflow-hidden border cursor-pointer transition-all aspect-square flex flex-col justify-end bg-black/40 ${
                         isSelected
                           ? 'border-[#FF7A00] ring-2 ring-[#FF7A00]/40 scale-[0.98]'
@@ -186,12 +198,22 @@ const MediaPickerModal = ({ isOpen, onClose, onSelect, title = 'Select Media Ass
                       }`}
                     >
                       {item.type === 'video' ? (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/60">
-                          <Film size={32} className="text-[#FF7A00]/70" />
-                        </div>
+                        <>
+                          <video
+                            src={src}
+                            muted
+                            playsInline
+                            preload="metadata"
+                            className="absolute inset-0 w-full h-full object-cover bg-black"
+                          />
+                          <div className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-[#FF7A00]/90 text-white text-[8px] font-bold uppercase tracking-wider flex items-center gap-1">
+                            <Video size={9} />
+                            <span>VID</span>
+                          </div>
+                        </>
                       ) : (
                         <img
-                          src={item.url}
+                          src={src}
                           alt={item.name}
                           className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           loading="lazy"
@@ -222,12 +244,23 @@ const MediaPickerModal = ({ isOpen, onClose, onSelect, title = 'Select Media Ass
           </div>
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-between pt-4 mt-3 border-t border-white/10">
-            <span className="text-[11px] text-white/50 truncate max-w-sm">
-              {selectedItem ? `Selected: ${selectedItem}` : 'Select an image or video above'}
-            </span>
+          <div className="flex items-center justify-between gap-3 pt-4 mt-3 border-t border-white/10">
+            <div className="flex items-center gap-3 min-w-0">
+              {selectedPreviewUrl && (
+                <div className="w-10 h-10 rounded-lg overflow-hidden bg-black border border-white/15 shrink-0">
+                  {isVideoUrl(selectedItem) ? (
+                    <video src={selectedPreviewUrl} muted playsInline autoPlay loop className="w-full h-full object-cover" />
+                  ) : (
+                    <img src={selectedPreviewUrl} alt="Selected" className="w-full h-full object-cover" />
+                  )}
+                </div>
+              )}
+              <span className="text-[11px] text-white/50 truncate max-w-xs sm:max-w-sm font-mono">
+                {selectedItem ? selectedItem : 'Select an image or video above'}
+              </span>
+            </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={onClose}

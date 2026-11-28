@@ -186,6 +186,58 @@
   ],
   "projects": [
     {
+      "id": 1795886232469,
+      "slug": "project-1795886232469",
+      "title": "New Creative Project",
+      "category": "Graphic Design",
+      "type": "image",
+      "year": "2026",
+      "client": "Studio Client",
+      "duration": "3 Weeks",
+      "role": "Lead Designer",
+      "industry": "Digital Arts",
+      "tech": [
+        "Adobe Photoshop",
+        "Adobe Illustrator"
+      ],
+      "coverImage": [
+        "/assets/m4.jpg"
+      ],
+      "description": "A brief summary of this creative project showcasing visual storytelling, digital craft and precision.",
+      "overview": "Detailed project overview explaining background goals, aesthetic intent, and creative direction.",
+      "gallery": [
+        "/assets/occp.jpg",
+        "/assets/ifam.jpg"
+      ],
+      "liveUrl": ""
+    },
+    {
+      "id": 1795883925672,
+      "slug": "project-1795883925672",
+      "title": "3D Modeling",
+      "category": "3D",
+      "year": "2020",
+      "client": "Personal Work",
+      "duration": "3 Weeks",
+      "role": "Lead Designer",
+      "industry": "Digital Arts",
+      "tech": [
+        "Maya"
+      ],
+      "coverImage": [
+        "/assets/im_2.jpg"
+      ],
+      "description": "A brief summary of this creative project showcasing visual storytelling, digital craft and precision.",
+      "overview": "Detailed project overview explaining background goals, aesthetic intent, and creative direction.",
+      "gallery": [
+        "/assets/wi_2.jpg",
+        "/assets/sh_im.jpg",
+        "/assets/occ_2.jpg"
+      ],
+      "liveUrl": "",
+      "type": "image"
+    },
+    {
       "id": 1,
       "slug": "neon-horizon-cyberpunk-poster",
       "title": "Mothers Day POster Design",
@@ -733,17 +785,17 @@
     }
   },
   "design": {
-    "primaryColor": "#FF7A00",
-    "brightColor": "#FF8A1F",
-    "darkColor": "#C95F00",
-    "bgColor": "#0B0B0B",
-    "cardBg": "#151515",
+    "primaryColor": "#E11D48",
+    "brightColor": "#F43F5E",
+    "darkColor": "#9F1239",
+    "bgColor": "#0A0A0A",
+    "cardBg": "#141414",
     "enableGalaxyAnimation": true,
     "enableCustomCursor": true,
     "enableGrainOverlay": true,
     "starDensity": "minimal",
-    "themePreset": "Signature Luxury Orange",
-    "name": "Signature Luxury Orange"
+    "themePreset": "Crimson Ember",
+    "name": "Crimson Ember"
   },
   "seo": {
     "title": "Aravind Ramesh | UI/UX Designer & Graphic Artist",
@@ -758,8 +810,8 @@
     "siteName": "Aravind Ramesh Portfolio",
     "siteUrl": "http://localhost:5173",
     "adminEmail": "aravindmr1347@gmail.com",
-    "lastSaved": "2026-11-28T16:17:40.427Z",
-    "lastPublished": "2026-11-28T16:17:40.427Z",
+    "lastSaved": "2026-11-28T17:20:43.057Z",
+    "lastPublished": "2026-11-28T17:20:43.057Z",
     "hasUnpublishedChanges": false,
     "version": "2.5.0"
   }

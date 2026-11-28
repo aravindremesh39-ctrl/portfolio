@@ -16,7 +16,8 @@ import {
   ExternalLink,
   RefreshCw,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Sparkles
 } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { useAuth } from '../../context/AuthContext';
@@ -53,6 +54,11 @@ const SettingsPage = () => {
   const [ghResult, setGhResult] = useState(null);
   const [showToken, setShowToken] = useState(false);
 
+  // AI Gemini Config State
+  const [aiApiKey, setAiApiKey] = useState('');
+  const [aiConfigured, setAiConfigured] = useState(false);
+  const [aiSaving, setAiSaving] = useState(false);
+
   // Reset modal state
   const [resetModalOpen, setResetModalOpen] = useState(false);
 
@@ -64,7 +70,41 @@ const SettingsPage = () => {
         if (res.config.branch) setGhBranch(res.config.branch);
       }
     });
+    const token = localStorage.getItem('admin_token');
+    if (token) {
+      fetch('/api/admin/ai/status', { headers: { Authorization: `Bearer ${token}` } })
+        .then(r => r.ok ? r.json() : null)
+        .then(d => { if (d) setAiConfigured(!!d.configured); })
+        .catch(() => {});
+    }
   }, [checkGithubStatus]);
+
+  const handleSaveAiConfig = async (e) => {
+    e.preventDefault();
+    setAiSaving(true);
+    try {
+      const token = localStorage.getItem('admin_token');
+      const res = await fetch('/api/admin/ai/config', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ apiKey: aiApiKey })
+      });
+      const json = await res.json();
+      setAiConfigured(!!json.configured);
+      setAiApiKey('');
+      showNotification(
+        json.configured ? 'Gemini AI API key saved securely!' : 'Gemini API key cleared.',
+        'success'
+      );
+    } catch (err) {
+      showNotification(`AI Config Error: ${err.message}`, 'error');
+    } finally {
+      setAiSaving(false);
+    }
+  };
 
   const handleSettingsChange = (field, val) => {
     updateData((prev) => ({
@@ -429,6 +469,69 @@ const SettingsPage = () => {
                 className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#FF7A00] focus:outline-none"
               />
             </div>
+          </div>
+
+          {/* AI Project Generator Settings */}
+          <div className="glass-card p-6 sm:p-7 rounded-3xl border border-white/10 space-y-4">
+            <div className="flex items-center justify-between border-b border-white/5 pb-3">
+              <div className="flex items-center gap-2.5">
+                <Sparkles size={18} className="text-[#FF7A00]" />
+                <h3 className="font-bebas text-xl text-white tracking-wide">
+                  AI PROJECT GENERATOR (GEMINI)
+                </h3>
+              </div>
+
+              {aiConfigured ? (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-green-500/15 text-green-400 border border-green-500/30">
+                  <CheckCircle2 size={12} /> Ready
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-white/5 text-white/50 border border-white/10">
+                  Not Set
+                </span>
+              )}
+            </div>
+
+            <p className="text-xs text-white/60 leading-relaxed font-light">
+              Powers the <strong>"Generate with AI"</strong> button in the Project Editor to analyze uploaded project images and generate titles, descriptions, categories, and tags.
+            </p>
+
+            <form onSubmit={handleSaveAiConfig} className="space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] uppercase tracking-wider text-white/60 font-semibold">
+                  Google Gemini API Key
+                </label>
+                <a
+                  href="https://aistudio.google.com/apikey"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[10px] text-[#FF7A00] hover:underline flex items-center gap-1"
+                >
+                  <span>Get API Key</span>
+                  <ExternalLink size={10} />
+                </a>
+              </div>
+
+              <div className="flex gap-2">
+                <input
+                  type="password"
+                  value={aiApiKey}
+                  onChange={(e) => setAiApiKey(e.target.value)}
+                  placeholder={aiConfigured ? '•••••••••••••••••••••••• (Configured)' : 'AIza...'}
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs font-mono focus:border-[#FF7A00] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={aiSaving}
+                  className="px-4 py-2.5 rounded-xl bg-white/10 border border-white/15 hover:bg-white/15 text-white text-xs font-semibold transition-all disabled:opacity-50"
+                >
+                  {aiSaving ? 'Saving...' : 'Save Key'}
+                </button>
+              </div>
+              <span className="text-[10px] text-white/40 block">
+                Stored server-side only (in <code className="font-mono">.env</code> / Vercel <code className="font-mono">GEMINI_API_KEY</code>). Never exposed to visitors.
+              </span>
+            </form>
           </div>
 
           {/* Security & Password */}

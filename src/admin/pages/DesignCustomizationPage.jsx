@@ -1,6 +1,8 @@
 import React from 'react';
-import { Palette, Sparkles, Wand2, Save, Check } from 'lucide-react';
+import { Wand2, Save, Check, RotateCcw, ArrowRight, Sparkles, Eye } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { usePortfolio } from '../../context/PortfolioContext';
+import { DEFAULT_DESIGN, getThemeCssVars, shadeHexColor } from '../../utils/themeUtils';
 
 const THEME_PRESETS = [
   {
@@ -40,27 +42,31 @@ const THEME_PRESETS = [
 const DesignCustomizationPage = () => {
   const { data, updateData, saveDraft, isSaving } = usePortfolio();
 
-  const design = data?.design || {
-    primaryColor: '#FF7A00',
-    brightColor: '#FF8A1F',
-    darkColor: '#C95F00',
-    bgColor: '#0B0B0B',
-    cardBg: '#151515',
-    enableGalaxyAnimation: true,
-    enableCustomCursor: true,
-    enableGrainOverlay: true,
-    starDensity: 'minimal',
-    themePreset: 'Signature Luxury Orange'
+  const design = {
+    ...DEFAULT_DESIGN,
+    ...(data?.design || {})
   };
 
   const handleColorChange = (field, color) => {
-    updateData((prev) => ({
-      ...prev,
-      design: {
-        ...prev.design,
-        [field]: color
+    updateData((prev) => {
+      const nextDesign = {
+        ...DEFAULT_DESIGN,
+        ...(prev.design || {}),
+        [field]: color,
+        themePreset: 'Custom Palette'
+      };
+
+      // When primary accent updates, automatically keep bright/dark companions coherent if valid hex
+      if (field === 'primaryColor' && /^#[0-9A-Fa-f]{6}$/.test(color)) {
+        nextDesign.brightColor = shadeHexColor(color, 15);
+        nextDesign.darkColor = shadeHexColor(color, -22);
       }
-    }));
+
+      return {
+        ...prev,
+        design: nextDesign
+      };
+    });
   };
 
   const handleToggle = (field) => {
@@ -84,6 +90,8 @@ const DesignCustomizationPage = () => {
     }));
   };
 
+  const previewCssVars = getThemeCssVars(design);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
@@ -98,15 +106,93 @@ const DesignCustomizationPage = () => {
           </h2>
         </div>
 
-        <button
-          type="button"
-          onClick={() => saveDraft()}
-          disabled={isSaving}
-          className="px-5 py-2.5 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm tracking-wider hover:bg-[#FF8A1F] transition-all flex items-center gap-2 shadow-orange-glow disabled:opacity-50"
-        >
-          <Save size={15} />
-          <span>{isSaving ? 'SAVING...' : 'SAVE CHANGES'}</span>
-        </button>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => applyPreset(THEME_PRESETS[0])}
+            className="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white/70 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
+            title="Restore default Orange + Black palette"
+          >
+            <RotateCcw size={14} />
+            <span>Reset Default</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => saveDraft()}
+            disabled={isSaving}
+            className="px-5 py-2.5 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm tracking-wider hover:bg-[#FF8A1F] transition-all flex items-center gap-2 shadow-orange-glow disabled:opacity-50"
+          >
+            <Save size={15} />
+            <span>{isSaving ? 'SAVING...' : 'SAVE CHANGES'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Live Interactive Color Preview */}
+      <div
+        className="p-6 sm:p-8 rounded-3xl border border-white/15 relative overflow-hidden transition-colors duration-300"
+        style={{
+          ...previewCssVars,
+          backgroundColor: design.bgColor
+        }}
+      >
+        <div
+          className="absolute -top-24 -right-24 w-64 h-64 rounded-full blur-[110px] pointer-events-none opacity-30"
+          style={{ backgroundColor: design.primaryColor }}
+        />
+
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <div
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] uppercase tracking-[0.2em] font-semibold"
+              style={{
+                backgroundColor: `rgba(${previewCssVars['--theme-primary-commas']}, 0.15)`,
+                border: `1px solid rgba(${previewCssVars['--theme-primary-commas']}, 0.35)`,
+                color: design.primaryColor
+              }}
+            >
+              <Sparkles size={11} />
+              <span>LIVE PUBLIC THEME PREVIEW • {design.themePreset}</span>
+            </div>
+
+            <h3 className="font-bebas text-3xl sm:text-4xl text-white tracking-wide leading-none">
+              PORTFOLIO <span style={{ color: design.primaryColor }}>COLOR PREVIEW</span>
+            </h3>
+            <p className="text-xs text-white/65 font-light leading-relaxed">
+              This card previews how buttons, badges, glowing halos, glass panels, and deep background shades will render across your public portfolio when saved or published.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div
+              className="px-5 py-3 rounded-2xl border border-white/10 text-xs text-white/80"
+              style={{ backgroundColor: design.cardBg }}
+            >
+              Card Surface ({design.cardBg})
+            </div>
+
+            <button
+              type="button"
+              className="px-6 py-3 rounded-full text-white font-bebas text-base tracking-widest flex items-center gap-2 transition-transform hover:scale-105"
+              style={{
+                background: `linear-gradient(to right, ${design.primaryColor}, ${design.darkColor})`,
+                boxShadow: `0 0 28px rgba(${previewCssVars['--theme-primary-commas']}, 0.4)`
+              }}
+            >
+              <span>PRIMARY CTA</span>
+              <ArrowRight size={15} />
+            </button>
+
+            <Link
+              to="/admin/preview"
+              className="px-4 py-3 rounded-full bg-white/5 border border-white/15 text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-white/10 transition-colors"
+            >
+              <Eye size={14} />
+              <span>Preview Full Site</span>
+            </Link>
+          </div>
+        </div>
       </div>
 
       {/* Theme Presets */}
@@ -120,7 +206,7 @@ const DesignCustomizationPage = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {THEME_PRESETS.map((preset) => {
-            const isSelected = design.themePreset === preset.name || design.primaryColor === preset.primaryColor;
+            const isSelected = design.primaryColor?.toUpperCase() === preset.primaryColor.toUpperCase() && design.bgColor?.toUpperCase() === preset.bgColor.toUpperCase();
             return (
               <div
                 key={preset.name}
@@ -143,9 +229,10 @@ const DesignCustomizationPage = () => {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg border border-white/20 shadow-sm" style={{ backgroundColor: preset.primaryColor }} />
-                  <span className="w-6 h-6 rounded-lg border border-white/20 shadow-sm" style={{ backgroundColor: preset.brightColor }} />
-                  <span className="w-6 h-6 rounded-lg border border-white/20 shadow-sm" style={{ backgroundColor: preset.bgColor }} />
+                  <span className="w-6 h-6 rounded-lg border border-white/20 shadow-sm" style={{ backgroundColor: preset.primaryColor }} title="Primary" />
+                  <span className="w-6 h-6 rounded-lg border border-white/20 shadow-sm" style={{ backgroundColor: preset.brightColor }} title="Bright" />
+                  <span className="w-6 h-6 rounded-lg border border-white/20 shadow-sm" style={{ backgroundColor: preset.darkColor }} title="Dark" />
+                  <span className="w-6 h-6 rounded-lg border border-white/20 shadow-sm" style={{ backgroundColor: preset.bgColor }} title="Background" />
                 </div>
               </div>
             );
@@ -182,7 +269,7 @@ const DesignCustomizationPage = () => {
 
           <div>
             <label className="text-[11px] uppercase tracking-wider text-white/70 block mb-1.5 font-semibold">
-              Bright Highlight Accent
+              Bright Hover Accent
             </label>
             <div className="flex items-center gap-2">
               <input
@@ -195,6 +282,26 @@ const DesignCustomizationPage = () => {
                 type="text"
                 value={design.brightColor || '#FF8A1F'}
                 onChange={(e) => handleColorChange('brightColor', e.target.value)}
+                className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-[#FF7A00]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="text-[11px] uppercase tracking-wider text-white/70 block mb-1.5 font-semibold">
+              Deep Gradient Accent
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                value={design.darkColor || '#C95F00'}
+                onChange={(e) => handleColorChange('darkColor', e.target.value)}
+                className="w-10 h-10 rounded-xl cursor-pointer bg-transparent border-0"
+              />
+              <input
+                type="text"
+                value={design.darkColor || '#C95F00'}
+                onChange={(e) => handleColorChange('darkColor', e.target.value)}
                 className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-[#FF7A00]"
               />
             </div>
@@ -215,6 +322,26 @@ const DesignCustomizationPage = () => {
                 type="text"
                 value={design.bgColor || '#0B0B0B'}
                 onChange={(e) => handleColorChange('bgColor', e.target.value)}
+                className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-[#FF7A00]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="text-[11px] uppercase tracking-wider text-white/70 block mb-1.5 font-semibold">
+              Glass Card Tint Base
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                value={design.cardBg || '#151515'}
+                onChange={(e) => handleColorChange('cardBg', e.target.value)}
+                className="w-10 h-10 rounded-xl cursor-pointer bg-transparent border-0"
+              />
+              <input
+                type="text"
+                value={design.cardBg || '#151515'}
+                onChange={(e) => handleColorChange('cardBg', e.target.value)}
                 className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-[#FF7A00]"
               />
             </div>

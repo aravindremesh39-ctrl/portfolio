@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { portfolioData as staticPortfolioData } from '../data/portfolioData';
 
 const PortfolioContext = createContext(null);
@@ -17,10 +18,11 @@ export const PortfolioProvider = ({ children }) => {
   const [githubStatus, setGithubStatus] = useState(null);
   const [deploymentStatus, setDeploymentStatus] = useState(null);
   const [isTrackingDeployment, setIsTrackingDeployment] = useState(false);
+  const pollIntervalRef = useRef(null);
 
-  // Check if current page is in preview mode (e.g. ?preview=true) or admin
-  const isPreview = typeof window !== 'undefined' && window.location.search.includes('preview=true');
-  const isAdmin = typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+  const location = useLocation();
+  const isPreview = location.search.includes('preview=true');
+  const isAdmin = location.pathname.startsWith('/admin');
 
   const showNotification = (message, type = 'success') => {
     setNotification({ id: Date.now(), message, type });
@@ -44,7 +46,6 @@ export const PortfolioProvider = ({ children }) => {
       const res = await fetch(endpoint, { headers });
       if (res.ok) {
         const json = await res.json();
-        // Merge with static data to guarantee all existing keys exist
         const merged = {
           ...staticPortfolioData,
           ...json,
@@ -109,9 +110,11 @@ export const PortfolioProvider = ({ children }) => {
 
   useEffect(() => {
     loadData();
+    return () => {
+      if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+    };
   }, [loadData]);
 
-  // Check GitHub Connection Status
   const checkGithubStatus = useCallback(async () => {
     const token = localStorage.getItem('admin_token');
     if (!token) return null;
@@ -128,7 +131,6 @@ export const PortfolioProvider = ({ children }) => {
     return null;
   }, []);
 
-  // Check Vercel Deployment Status
   const checkDeploymentStatus = useCallback(async () => {
     const token = localStorage.getItem('admin_token');
     if (!token) return null;
@@ -145,14 +147,12 @@ export const PortfolioProvider = ({ children }) => {
     return null;
   }, []);
 
-  // Fetch GitHub status on mount if admin
   useEffect(() => {
     if (isAdmin) {
       checkGithubStatus();
     }
   }, [isAdmin, checkGithubStatus]);
 
-  // Update in-memory draft state
   const updateData = (updater) => {
     setData((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : { ...prev, ...updater };
@@ -161,7 +161,6 @@ export const PortfolioProvider = ({ children }) => {
     });
   };
 
-  // Save current state to server as draft
   const saveDraft = async (customData = null) => {
     setIsSaving(true);
     try {
@@ -178,7 +177,7 @@ export const PortfolioProvider = ({ children }) => {
       });
 
       if (!res.ok) {
-        const errJson = await res.json();
+        const errJson = await res.json().catch(() => ({}));
         throw new Error(errJson.error || 'Failed to save draft');
       }
 
@@ -196,12 +195,46 @@ export const PortfolioProvider = ({ children }) => {
     }
   };
 
-  // Publish draft to production and push to GitHub
+  const pollDeploymentStatus = () => {
+    if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+    setIsTrackingDeployment(true);
+    let attempts = 0;
+    const maxAttempts = 24;
+
+    pollIntervalRef.current = setInterval(async () => {
+      attempts++;
+      const status = await checkDeploymentStatus();
+      const state = status?.deployment?.state;
+
+      if (state === 'ready') {
+        showNotification('Vercel deployment completed! Your changes are now live.', 'success');
+        setIsTrackingDeployment(false);
+        clearInterval(pollIntervalRef.current);
+      } else if (state === 'failed' || state === 'error') {
+        showNotification('Vercel deployment reported an issue. Check your Vercel logs.', 'warning');
+        setIsTrackingDeployment(false);
+        clearInterval(pollIntervalRef.current);
+      } else if (attempts >= maxAttempts) {
+        setIsTrackingDeployment(false);
+        clearInterval(pollIntervalRef.current);
+      }
+    }, 5000);
+  };
+
+  // Publish draft directly + commit to GitHub + trigger Vercel deployment
   const publish = async (options = {}) => {
+    if (isPublishing) {
+      throw new Error('A publish request is already running. Please wait.');
+    }
     setIsPublishing(true);
     try {
-      // First save any current changes to draft
-      await saveDraft();
+      // 1. Validate critical fields before sending
+      if (!data?.personalInfo?.name?.trim()) {
+        throw new Error('Hero Display Name cannot be empty.');
+      }
+
+      // 2. Save current draft changes first
+      const savedDraft = await saveDraft();
 
       const commitMessage = typeof options === 'string'
         ? options
@@ -214,28 +247,27 @@ export const PortfolioProvider = ({ children }) => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ commitMessage })
+        // Include authoritative data payload so serverless containers never read stale ephemeral disk
+        body: JSON.stringify({ commitMessage, data: savedDraft || data })
       });
 
-      if (!res.ok) {
-        const errJson = await res.json();
-        throw new Error(errJson.error || 'Failed to publish changes');
+      const resData = await res.json().catch(() => ({}));
+      if (!res.ok || !resData.success) {
+        throw new Error(resData.error || 'Failed to publish changes');
       }
 
-      const resData = await res.json();
       setData(resData.data);
       setInitialServerData(resData.data);
       setHasUnsavedChanges(false);
       setLastPublishResult(resData);
 
-      if (resData.github) {
-        showNotification(`🚀 Committed to GitHub [${resData.github.commitSha}]! Vercel build triggered.`, 'success');
-        // Start polling deployment status
+      if (resData.github?.skippedCommit) {
+        showNotification(resData.github.message || 'Website is already up to date.', 'info');
+      } else if (resData.github) {
+        showNotification(`Committed to GitHub [${resData.github.commitSha}]! Vercel build triggered.`, 'success');
         pollDeploymentStatus();
-      } else if (resData.githubError) {
-        showNotification(`Saved locally. GitHub sync error: ${resData.githubError}`, 'warning');
       } else {
-        showNotification('Saved locally. Add GITHUB_TOKEN to enable automatic Vercel deployments.', 'success');
+        showNotification(resData.message || 'Saved locally. Configure GITHUB_TOKEN to auto-deploy.', 'warning');
       }
 
       return resData;
@@ -247,33 +279,6 @@ export const PortfolioProvider = ({ children }) => {
     }
   };
 
-  // Poll deployment status for up to 2 minutes
-  const pollDeploymentStatus = async () => {
-    setIsTrackingDeployment(true);
-    let attempts = 0;
-    const maxAttempts = 24; // 24 * 5s = 120s
-
-    const interval = setInterval(async () => {
-      attempts++;
-      const status = await checkDeploymentStatus();
-      const state = status?.deployment?.state;
-
-      if (state === 'ready') {
-        showNotification('🎉 Vercel deployment completed! Your changes are now live.', 'success');
-        setIsTrackingDeployment(false);
-        clearInterval(interval);
-      } else if (state === 'failed' || state === 'error') {
-        showNotification('⚠️ Vercel deployment reported an issue. Check your Vercel logs.', 'warning');
-        setIsTrackingDeployment(false);
-        clearInterval(interval);
-      } else if (attempts >= maxAttempts) {
-        setIsTrackingDeployment(false);
-        clearInterval(interval);
-      }
-    }, 5000);
-  };
-
-  // Revert draft changes back to published
   const revertDraft = async () => {
     try {
       const token = localStorage.getItem('admin_token');
@@ -293,7 +298,6 @@ export const PortfolioProvider = ({ children }) => {
     }
   };
 
-  // Factory reset to default data
   const resetToDefault = async () => {
     try {
       const token = localStorage.getItem('admin_token');
@@ -345,7 +349,6 @@ export const PortfolioProvider = ({ children }) => {
 export const usePortfolio = () => {
   const context = useContext(PortfolioContext);
   if (!context) {
-    // If used outside provider, return static data as safe fallback
     return {
       data: staticPortfolioData,
       loading: false,

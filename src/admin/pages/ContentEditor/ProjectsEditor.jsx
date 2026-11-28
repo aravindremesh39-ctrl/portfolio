@@ -1,24 +1,30 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
-  FolderGit2,
   Plus,
   Trash2,
   Edit,
   Copy,
   ArrowUp,
   ArrowDown,
+  ArrowLeft,
+  ArrowRight,
   Save,
   Search,
-  ExternalLink,
   Image,
+  Video,
+  Upload,
+  Sparkles,
   Star,
-  Check,
+  Loader2,
   X
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { usePortfolio } from '../../../context/PortfolioContext';
 import MediaPickerModal from '../../components/MediaPickerModal';
 import ConfirmModal from '../../components/ConfirmModal';
+import { getCoverList, getCoverUrl, isVideoProject, isVideoUrl } from '../../../utils/mediaUtils';
+import { uploadMediaFile } from '../../../utils/uploadMediaHelper';
 
 const CATEGORIES = [
   'Graphic Design',
@@ -36,6 +42,7 @@ const emptyProject = () => ({
   slug: `project-${Date.now()}`,
   title: 'New Creative Project',
   category: 'Graphic Design',
+  type: 'image',
   year: new Date().getFullYear().toString(),
   client: 'Studio Client',
   duration: '3 Weeks',
@@ -49,8 +56,18 @@ const emptyProject = () => ({
   liveUrl: ''
 });
 
+function slugify(text) {
+  return String(text || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .slice(0, 64) || `project-${Date.now()}`;
+}
+
 const ProjectsEditor = () => {
-  const { data, updateData, saveDraft, isSaving } = usePortfolio();
+  const { data, updateData, saveDraft, isSaving, showNotification } = usePortfolio();
 
   const projects = data?.projects || [];
   const projectsSection = data?.sections?.projects || { visible: true };
@@ -59,9 +76,16 @@ const ProjectsEditor = () => {
   const [filterCategory, setFilterCategory] = useState('All');
   const [editingProject, setEditingProject] = useState(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
-  const [mediaPickerTarget, setMediaPickerTarget] = useState(null); // 'cover' or 'gallery'
+  const [mediaPickerTarget, setMediaPickerTarget] = useState(null); // 'cover' | 'gallery'
 
-  // Filter projects list
+  // Multi-image upload state inside modal
+  const [isUploadingMedia, setIsUploadingMedia] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+
+  // AI generation state
+  const [isGeneratingAi, setIsGeneratingAi] = useState(false);
+  const [aiError, setAiError] = useState('');
+
   const filteredProjects = projects.filter((p) => {
     const matchesSearch = p.title?.toLowerCase().includes(search.toLowerCase()) ||
       p.description?.toLowerCase().includes(search.toLowerCase());
@@ -73,14 +97,25 @@ const ProjectsEditor = () => {
     e.preventDefault();
     if (!editingProject) return;
 
+    const coverUrl = getCoverUrl(editingProject.coverImage);
+    const resolvedType = editingProject.type === 'video' || isVideoUrl(coverUrl) ? 'video' : 'image';
+
+    const finalized = {
+      ...editingProject,
+      type: resolvedType,
+      coverImage: Array.isArray(editingProject.coverImage)
+        ? editingProject.coverImage
+        : (editingProject.coverImage ? [editingProject.coverImage] : [])
+    };
+
     updateData((prev) => {
       const nextProjects = [...(prev.projects || [])];
-      const existingIdx = nextProjects.findIndex((p) => p.id === editingProject.id);
+      const existingIdx = nextProjects.findIndex((p) => p.id === finalized.id);
 
       if (existingIdx >= 0) {
-        nextProjects[existingIdx] = editingProject;
+        nextProjects[existingIdx] = finalized;
       } else {
-        nextProjects.unshift(editingProject);
+        nextProjects.unshift(finalized);
       }
 
       return {
@@ -90,6 +125,7 @@ const ProjectsEditor = () => {
     });
 
     setEditingProject(null);
+    setAiError('');
   };
 
   const handleDuplicate = (project) => {
@@ -139,11 +175,176 @@ const ProjectsEditor = () => {
     }));
   };
 
-  // Helper for cover image string/array
-  const getCoverImageStr = (coverImage) => {
-    if (Array.isArray(coverImage)) return coverImage[0] || '';
-    return coverImage || '';
+  const handleCoverUrlChange = (url) => {
+    if (!editingProject) return;
+    const detectedType = isVideoUrl(url) ? 'video' : 'image';
+    setEditingProject({
+      ...editingProject,
+      coverImage: [url],
+      type: detectedType
+    });
   };
+
+  // Multi-image / video upload directly inside Project Modal
+  const handleMultiFileUpload = async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!files.length || !editingProject) return;
+
+    setIsUploadingMedia(true);
+    setUploadProgress(0);
+    const token = localStorage.getItem('admin_token');
+
+    const uploadedUrls = [];
+    const errors = [];
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      try {
+        const saved = await uploadMediaFile(file, token, (pct) => {
+          const overall = Math.round(((i + pct / 100) / files.length) * 100);
+          setUploadProgress(overall);
+        });
+        uploadedUrls.push(saved.path || saved.url);
+      } catch (err) {
+        errors.push(`${file.name}: ${err.message}`);
+      }
+    }
+
+    setIsUploadingMedia(false);
+    setUploadProgress(0);
+
+    if (uploadedUrls.length > 0) {
+      setEditingProject((prev) => {
+        if (!prev) return prev;
+        const currentCover = getCoverUrl(prev.coverImage);
+        const currentGallery = [...(prev.gallery || [])];
+
+        // If cover is default placeholder or empty, promote first uploaded file to main cover!
+        const isDefaultPlaceholder = !currentCover || currentCover === '/assets/banner.jpg';
+        let nextCover = prev.coverImage;
+        let nextType = prev.type;
+        let remaining = uploadedUrls;
+
+        if (isDefaultPlaceholder) {
+          nextCover = [uploadedUrls[0]];
+          nextType = isVideoUrl(uploadedUrls[0]) ? 'video' : 'image';
+          remaining = uploadedUrls.slice(1);
+        }
+
+        const nextGallery = [...currentGallery, ...remaining.filter((u) => !currentGallery.includes(u))];
+        return {
+          ...prev,
+          coverImage: nextCover,
+          type: nextType,
+          gallery: nextGallery
+        };
+      });
+
+      showNotification(`Uploaded ${uploadedUrls.length} media file(s) to project!`, 'success');
+    }
+
+    if (errors.length > 0) {
+      showNotification(`Upload error: ${errors[0]}`, 'error');
+    }
+  };
+
+  const handleSetAsCover = (galleryIdx) => {
+    if (!editingProject) return;
+    const oldCover = getCoverUrl(editingProject.coverImage);
+    const gallery = [...(editingProject.gallery || [])];
+    const newCover = gallery[galleryIdx];
+    if (!newCover) return;
+
+    // Swap selected gallery item with current cover
+    const nextGallery = gallery.filter((_, idx) => idx !== galleryIdx);
+    if (oldCover && oldCover !== newCover) {
+      nextGallery.unshift(oldCover);
+    }
+
+    setEditingProject({
+      ...editingProject,
+      coverImage: [newCover],
+      type: isVideoUrl(newCover) ? 'video' : 'image',
+      gallery: nextGallery
+    });
+  };
+
+  const handleMoveGalleryItem = (index, direction) => {
+    if (!editingProject) return;
+    const next = [...(editingProject.gallery || [])];
+    const target = index + direction;
+    if (target < 0 || target >= next.length) return;
+    [next[index], next[target]] = [next[target], next[index]];
+    setEditingProject({ ...editingProject, gallery: next });
+  };
+
+  const handleRemoveGalleryItem = (idx) => {
+    if (!editingProject) return;
+    setEditingProject({
+      ...editingProject,
+      gallery: (editingProject.gallery || []).filter((_, i) => i !== idx)
+    });
+  };
+
+  const handleGenerateWithAi = async () => {
+    if (!editingProject) return;
+    setAiError('');
+    setIsGeneratingAi(true);
+
+    try {
+      const coverList = getCoverList(editingProject.coverImage);
+      const galleryList = editingProject.gallery || [];
+      const allImages = [...coverList, ...galleryList].filter((u) => u && !isVideoUrl(u));
+
+      if (allImages.length === 0) {
+        throw new Error('Please upload or select at least one project image first so AI can inspect it.');
+      }
+
+      const token = localStorage.getItem('admin_token');
+      const res = await fetch('/api/admin/ai/analyze-project', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          imageUrls: allImages,
+          hintTitle: editingProject.title !== 'New Creative Project' ? editingProject.title : ''
+        })
+      });
+
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success || !json.generated) {
+        throw new Error(json.error || 'AI generation failed.');
+      }
+
+      const g = json.generated;
+      setEditingProject((prev) => {
+        if (!prev) return prev;
+        const isAutoSlug = !prev.slug || prev.slug.startsWith('project-');
+        return {
+          ...prev,
+          title: g.title || prev.title,
+          slug: isAutoSlug ? slugify(g.title) : prev.slug,
+          description: g.description || prev.description,
+          overview: g.overview || prev.overview,
+          category: g.category || prev.category,
+          tech: Array.isArray(g.tech) && g.tech.length > 0 ? g.tech : prev.tech
+        };
+      });
+
+      showNotification('AI generated title, description, category & tags! Review & edit before saving.', 'success');
+    } catch (err) {
+      setAiError(err.message);
+      showNotification(`AI Error: ${err.message}`, 'error');
+    } finally {
+      setIsGeneratingAi(false);
+    }
+  };
+
+  const editCoverUrl = editingProject ? getCoverUrl(editingProject.coverImage) : '';
+  const editIsVideo = editingProject ? (editingProject.type === 'video' || isVideoUrl(editCoverUrl)) : false;
 
   return (
     <div className="space-y-6">
@@ -176,7 +377,7 @@ const ProjectsEditor = () => {
 
           <button
             type="button"
-            onClick={() => setEditingProject(emptyProject())}
+            onClick={() => { setAiError(''); setEditingProject(emptyProject()); }}
             className="px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white hover:bg-white/20 text-xs font-semibold flex items-center gap-2 transition-all shadow-sm"
           >
             <Plus size={16} className="text-[#FF7A00]" />
@@ -234,13 +435,15 @@ const ProjectsEditor = () => {
             Total Projects: {filteredProjects.length} of {projects.length}
           </span>
           <span className="text-[11px] text-white/40 font-mono">
-            Click edit to update details, images &amp; tags
+            Click edit to manage images, videos, AI descriptions &amp; tags
           </span>
         </div>
 
         <div className="divide-y divide-white/5">
           {filteredProjects.map((project, idx) => {
-            const cover = getCoverImageStr(project.coverImage);
+            const cover = getCoverUrl(project.coverImage);
+            const isVid = isVideoProject(project);
+            const extraCount = (project.gallery || []).length;
             return (
               <div
                 key={project.id}
@@ -248,19 +451,44 @@ const ProjectsEditor = () => {
               >
                 {/* Thumbnail & Title */}
                 <div className="flex items-center gap-4 min-w-0">
-                  <div className="w-16 h-12 rounded-xl overflow-hidden bg-black/50 border border-white/10 shrink-0 relative">
-                    <img
-                      src={cover}
-                      alt={project.title}
-                      className="w-full h-full object-cover"
-                    />
+                  <div className="w-16 h-12 rounded-xl overflow-hidden bg-black/50 border border-white/10 shrink-0 relative flex items-center justify-center">
+                    {isVid ? (
+                      <>
+                        <video
+                          src={cover}
+                          muted
+                          playsInline
+                          preload="metadata"
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute bottom-1 right-1 px-1 rounded bg-[#FF7A00]/90 text-[7px] font-bold text-white uppercase">
+                          VID
+                        </div>
+                      </>
+                    ) : (
+                      <img
+                        src={cover}
+                        alt={project.title}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
                   </div>
 
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 mb-0.5">
+                    <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                       <span className="px-2 py-0.5 rounded-full bg-[#FF7A00]/15 border border-[#FF7A00]/30 text-[#FF7A00] text-[9px] font-semibold uppercase tracking-wider">
                         {project.category}
                       </span>
+                      {isVid && (
+                        <span className="px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300 text-[9px] font-semibold uppercase tracking-wider flex items-center gap-1">
+                          <Video size={9} /> Video
+                        </span>
+                      )}
+                      {extraCount > 0 && (
+                        <span className="px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-white/60 text-[9px] font-mono">
+                          +{extraCount} gallery
+                        </span>
+                      )}
                       <span className="text-[10px] text-white/40 font-mono">
                         {project.year || '2026'}
                       </span>
@@ -306,7 +534,10 @@ const ProjectsEditor = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setEditingProject(JSON.parse(JSON.stringify(project)))}
+                    onClick={() => {
+                      setAiError('');
+                      setEditingProject(JSON.parse(JSON.stringify(project)));
+                    }}
                     className="p-2 rounded-lg bg-[#FF7A00]/15 text-[#FF7A00] hover:bg-[#FF7A00] hover:text-white transition-colors"
                     title="Edit Project"
                   >
@@ -346,26 +577,228 @@ const ProjectsEditor = () => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             className="relative w-full max-w-4xl bg-[#141414] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 max-h-[90vh] overflow-y-auto"
           >
-            <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
+            {/* Modal Header + Generate with AI CTA */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10 mb-6">
               <div>
                 <span className="text-[10px] text-[#FF7A00] font-semibold uppercase tracking-widest block mb-0.5">
-                  Case Study Editor
+                  Case Study &amp; Multi-Media Editor
                 </span>
                 <h3 className="font-bebas text-3xl text-white tracking-wide">
                   {editingProject.id ? `EDIT: ${editingProject.title}` : 'CREATE NEW PROJECT'}
                 </h3>
               </div>
-              <button
-                onClick={() => setEditingProject(null)}
-                className="p-2 text-white/40 hover:text-white"
-              >
-                <X size={20} />
-              </button>
+
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleGenerateWithAi}
+                  disabled={isGeneratingAi}
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#FF7A00] to-[#C95F00] text-white text-xs font-semibold flex items-center gap-2 shadow-orange-glow hover:opacity-95 transition-all disabled:opacity-50"
+                >
+                  {isGeneratingAi ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" />
+                      <span>Analyzing Images...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles size={14} />
+                      <span>Generate with AI</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setEditingProject(null)}
+                  className="p-2 text-white/40 hover:text-white"
+                >
+                  <X size={20} />
+                </button>
+              </div>
             </div>
 
+            {aiError && (
+              <div className="mb-5 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span>{aiError}</span>
+                {aiError.includes('GEMINI_API_KEY') && (
+                  <Link
+                    to="/admin/settings"
+                    onClick={() => setEditingProject(null)}
+                    className="text-[#FF7A00] underline font-semibold shrink-0"
+                  >
+                    Configure Gemini Key in Settings →
+                  </Link>
+                )}
+              </div>
+            )}
+
             <form onSubmit={handleSaveModal} className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
+              {/* Multiple Image / Video Upload & Cover Section */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.02] border border-white/10 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <label className="text-xs uppercase tracking-widest font-semibold text-white/80 block">
+                      Project Images &amp; Videos
+                    </label>
+                    <p className="text-[11px] text-white/45 mt-0.5">
+                      Upload multiple images at once, choose main cover, reorder, or click <strong>Generate with AI</strong> above.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className={`px-3.5 py-2 rounded-xl bg-[#FF7A00] text-white hover:bg-[#FF8A1F] text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-orange-glow ${isUploadingMedia ? 'opacity-60 cursor-wait' : 'cursor-pointer'}`}>
+                      <Upload size={14} />
+                      <span>{isUploadingMedia ? `Uploading ${uploadProgress}%` : 'Upload Multiple Images'}</span>
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/*,video/*,.mp4,.webm,.mov,.m4v,.ogg"
+                        onChange={handleMultiFileUpload}
+                        disabled={isUploadingMedia}
+                        className="hidden"
+                      />
+                    </label>
+
+                    <button
+                      type="button"
+                      onClick={() => setMediaPickerTarget('gallery')}
+                      className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                    >
+                      <Image size={14} className="text-[#FF7A00]" />
+                      <span>Add from Library</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Main Cover Preview & Manual URL */}
+                <div className="flex flex-col sm:flex-row gap-4 items-start pt-2 border-t border-white/5">
+                  <div className="w-full sm:w-52 aspect-video rounded-xl overflow-hidden bg-black/60 border-2 border-[#FF7A00]/60 shrink-0 relative flex items-center justify-center">
+                    {editCoverUrl ? (
+                      editIsVideo ? (
+                        <video
+                          key={editCoverUrl}
+                          src={editCoverUrl}
+                          controls
+                          muted
+                          playsInline
+                          className="w-full h-full object-contain"
+                        />
+                      ) : (
+                        <img
+                          src={editCoverUrl}
+                          alt="Main Cover preview"
+                          className="w-full h-full object-cover"
+                        />
+                      )
+                    ) : (
+                      <span className="text-[10px] text-white/30">No cover selected</span>
+                    )}
+                    <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-[#FF7A00] text-white text-[9px] font-bold uppercase tracking-wider flex items-center gap-1 shadow">
+                      <Star size={9} fill="currentColor" /> Main Cover
+                    </span>
+                  </div>
+
+                  <div className="flex-1 w-full space-y-2">
+                    <label className="text-[10px] uppercase tracking-wider text-white/50 font-semibold block">
+                      Main Cover Image / Video URL *
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        required
+                        value={editCoverUrl}
+                        onChange={(e) => handleCoverUrlChange(e.target.value)}
+                        placeholder="/assets/image.jpg or /assets/video.mp4"
+                        className="flex-1 px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-[#FF7A00]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setMediaPickerTarget('cover')}
+                        className="px-3.5 py-2.5 rounded-xl bg-[#FF7A00]/15 text-[#FF7A00] border border-[#FF7A00]/30 hover:bg-[#FF7A00] hover:text-white text-xs font-semibold transition-colors shrink-0"
+                      >
+                        Change Cover
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Gallery Preview Grid with Set Cover, Reorder & Delete */}
+                <div className="pt-2 border-t border-white/5 space-y-2">
+                  <span className="text-[11px] uppercase tracking-wider text-white/60 font-semibold block">
+                    Additional Project Gallery ({(editingProject.gallery || []).length})
+                  </span>
+
+                  {(editingProject.gallery || []).length > 0 ? (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                      {(editingProject.gallery || []).map((gUrl, gIdx) => {
+                        const gVid = isVideoUrl(gUrl);
+                        return (
+                          <div key={`${gUrl}-${gIdx}`} className="relative aspect-video rounded-xl overflow-hidden bg-black/60 border border-white/10 group">
+                            {gVid ? (
+                              <video src={gUrl} muted playsInline preload="metadata" className="w-full h-full object-cover" />
+                            ) : (
+                              <img src={gUrl} alt={`Gallery ${gIdx + 1}`} className="w-full h-full object-cover" />
+                            )}
+
+                            {/* Overlay controls */}
+                            <div className="absolute inset-0 bg-black/75 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-2">
+                              <div className="flex items-center justify-between">
+                                <button
+                                  type="button"
+                                  onClick={() => handleSetAsCover(gIdx)}
+                                  className="px-2 py-1 rounded-lg bg-[#FF7A00] text-white text-[9px] font-semibold flex items-center gap-1 hover:bg-[#FF8A1F]"
+                                  title="Make this the Main Cover Image"
+                                >
+                                  <Star size={9} /> Set Cover
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveGalleryItem(gIdx)}
+                                  className="p-1 rounded-lg bg-red-600/90 text-white hover:bg-red-500"
+                                  title="Delete from gallery"
+                                >
+                                  <Trash2 size={11} />
+                                </button>
+                              </div>
+
+                              <div className="flex items-center justify-between">
+                                <button
+                                  type="button"
+                                  onClick={() => handleMoveGalleryItem(gIdx, -1)}
+                                  disabled={gIdx === 0}
+                                  className="p-1 rounded bg-white/15 text-white disabled:opacity-25"
+                                  title="Move Left"
+                                >
+                                  <ArrowLeft size={11} />
+                                </button>
+                                <span className="text-[9px] font-mono text-white/60">#{gIdx + 1}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleMoveGalleryItem(gIdx, 1)}
+                                  disabled={gIdx === (editingProject.gallery || []).length - 1}
+                                  className="p-1 rounded bg-white/15 text-white disabled:opacity-25"
+                                  title="Move Right"
+                                >
+                                  <ArrowRight size={11} />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-white/35">
+                      No additional gallery images yet. Use "Upload Multiple Images" or "Add from Library" above.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Title & Category */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-2">
                   <label className="text-xs uppercase tracking-widest font-semibold text-white/70 block mb-2">
                     Project Title *
                   </label>
@@ -396,8 +829,8 @@ const ProjectsEditor = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <div className="sm:col-span-2">
                   <label className="text-xs uppercase tracking-widest font-semibold text-white/70 block mb-2">
                     Slug / URL Key *
                   </label>
@@ -412,6 +845,20 @@ const ProjectsEditor = () => {
 
                 <div>
                   <label className="text-xs uppercase tracking-widest font-semibold text-white/70 block mb-2">
+                    Media Type
+                  </label>
+                  <select
+                    value={editIsVideo ? 'video' : 'image'}
+                    onChange={(e) => setEditingProject({ ...editingProject, type: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#1A1A1A] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                  >
+                    <option value="image">Image</option>
+                    <option value="video">Video</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs uppercase tracking-widest font-semibold text-white/70 block mb-2">
                     Year
                   </label>
                   <input
@@ -420,42 +867,6 @@ const ProjectsEditor = () => {
                     onChange={(e) => setEditingProject({ ...editingProject, year: e.target.value })}
                     className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
                   />
-                </div>
-
-                <div>
-                  <label className="text-xs uppercase tracking-widest font-semibold text-white/70 block mb-2">
-                    Client Name
-                  </label>
-                  <input
-                    type="text"
-                    value={editingProject.client || ''}
-                    onChange={(e) => setEditingProject({ ...editingProject, client: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
-                  />
-                </div>
-              </div>
-
-              {/* Cover Image */}
-              <div>
-                <label className="text-xs uppercase tracking-widest font-semibold text-white/70 block mb-2">
-                  Cover Image URL / Path *
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    required
-                    value={getCoverImageStr(editingProject.coverImage)}
-                    onChange={(e) => setEditingProject({ ...editingProject, coverImage: [e.target.value] })}
-                    className="flex-1 px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-[#FF7A00]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setMediaPickerTarget('cover')}
-                    className="px-4 py-2.5 rounded-xl bg-[#FF7A00]/15 text-[#FF7A00] border border-[#FF7A00]/30 hover:bg-[#FF7A00] hover:text-white text-xs font-semibold transition-colors flex items-center gap-1.5 shrink-0"
-                  >
-                    <Image size={15} />
-                    <span>Browse Assets</span>
-                  </button>
                 </div>
               </div>
 
@@ -554,12 +965,17 @@ const ProjectsEditor = () => {
         isOpen={Boolean(mediaPickerTarget)}
         onClose={() => setMediaPickerTarget(null)}
         onSelect={(url) => {
-          if (mediaPickerTarget === 'cover' && editingProject) {
-            setEditingProject({ ...editingProject, coverImage: [url] });
+          if (mediaPickerTarget === 'cover') {
+            handleCoverUrlChange(url);
+          } else if (mediaPickerTarget === 'gallery') {
+            setEditingProject((prev) => prev ? {
+              ...prev,
+              gallery: (prev.gallery || []).includes(url) ? prev.gallery : [...(prev.gallery || []), url]
+            } : prev);
           }
           setMediaPickerTarget(null);
         }}
-        title="Choose Project Cover Image"
+        title={mediaPickerTarget === 'gallery' ? 'Add Gallery Image or Video' : 'Choose Project Cover Image / Video'}
       />
 
       {/* Delete Confirmation Modal */}
