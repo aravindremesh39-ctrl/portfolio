@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
 import { Sparkles, ArrowRight, ChevronDown } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
+import { usePortfolio } from '../context/PortfolioContext';
 
 // Animated Counter Component for Statistics
 const AnimatedCounter = ({ value, suffix = "+" }) => {
@@ -9,16 +10,19 @@ const AnimatedCounter = ({ value, suffix = "+" }) => {
 
   useEffect(() => {
     let start = 0;
-    const end = parseInt(value, 10);
-    if (start === end) return;
+    const end = parseInt(value, 10) || 0;
+    if (start === end) {
+      setCount(end);
+      return;
+    }
 
     const duration = 1200;
-    const incrementTime = (duration / end);
+    const incrementTime = Math.max(10, Math.floor(duration / end));
 
     const timer = setInterval(() => {
       start += 1;
       setCount(start);
-      if (start === end) clearInterval(timer);
+      if (start >= end) clearInterval(timer);
     }, incrementTime);
 
     return () => clearInterval(timer);
@@ -28,7 +32,9 @@ const AnimatedCounter = ({ value, suffix = "+" }) => {
 };
 
 const Hero = () => {
-  const { avatar } = portfolioData.personalInfo ? portfolioData.personalInfo : {};
+  const { data } = usePortfolio();
+  const personalInfo = data?.personalInfo || portfolioData.personalInfo;
+  const avatar = personalInfo.avatar || '/assets/img01.png';
   const heroRef = useRef(null);
 
   // Mouse tilt effect
@@ -51,6 +57,15 @@ const Hero = () => {
   const yParallax = useTransform(scrollY, [0, 600], [0, 100]);
   const smoothYParallax = useSpring(yParallax, { stiffness: 120, damping: 25 });
 
+  // Separate name if possible for dual typography
+  const nameParts = (personalInfo.name || 'ARAVIND RAMESH').split(' ');
+  const firstName = nameParts[0] || 'ARAVIND';
+  const lastName = nameParts.slice(1).join(' ') || 'RAMESH';
+
+  // Stats
+  const yearsExp = personalInfo.stats?.yearsExperience || 3;
+  const projectsCount = personalInfo.stats?.projectsCompleted || 40;
+
   return (
     <section
       id="hero"
@@ -63,7 +78,7 @@ const Hero = () => {
       <div className="w-full max-w-7xl mx-auto px-6 md:px-12 flex justify-between items-center text-[10px] sm:text-xs font-semibold uppercase tracking-[0.25em] text-white/50 border-b border-white/5 pb-4 z-20">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-[#FF7A00] animate-ping" />
-          <span>UI/UX DESIGNER & GRAPHIC ARTIST</span>
+          <span>{personalInfo.headline || 'UI/UX DESIGNER & GRAPHIC ARTIST'}</span>
         </div>
         <div className="flex items-center gap-2 text-white/70">
           <span className="text-[#FF7A00]">✦</span>
@@ -104,26 +119,25 @@ const Hero = () => {
         >
           {/* Cursive Greeting */}
           <span className="font-script text-4xl sm:text-5xl md:text-6xl text-[#FF7A00] mb-1 drop-shadow-md">
-            Hello, I'm
+            {personalInfo.greeting || "Hello, I'm"}
           </span>
 
-          {/* Headline Name - ARAVIND RAMESH */}
+          {/* Headline Name */}
           <h1 className="font-bebas text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-white tracking-tight leading-[0.9]">
-            ARAVIND<br />
+            {firstName}<br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-white/70">
-              RAMESH
+              {lastName}
             </span>
           </h1>
 
           {/* Subheading Roles */}
           <div className="flex flex-col gap-1.5 mb-5">
-
             
           </div>
 
           {/* Description Paragraph */}
           <p className="text-xs sm:text-sm text-white/60 leading-relaxed max-w-md mb-8">
-            I design beautiful digital experiences, modern interfaces, 3D graphics, and branding with strategic visual excellence.
+            {personalInfo.bio || 'I design beautiful digital experiences, modern interfaces, 3D graphics, and branding with strategic visual excellence.'}
           </p>
 
           {/* CTA Buttons */}
@@ -153,19 +167,13 @@ const Hero = () => {
           {/* Outer Frame Container */}
           <div className="relative w-full max-w-[340px] sm:max-w-[400px] lg:max-w-[420px] aspect-[4/5] rounded-4xl overflow-hidden transition-transform duration-500">
             
-            {/* Dark Gradient Backdrop */}
-           
-
             {/* Portrait Image (Overlaps PORTFOLIO background text) */}
             <img
-              src="/assets/img01.png"
-              alt="Aravind Ramesh"
-              className="w-full  h-full p-8 object-cover filter brightness-[0.9] contrast-[1.05] transition-transform duration-500 group-hover:scale-105"
+              src={avatar}
+              alt={personalInfo.name || 'Aravind Ramesh'}
+              className="w-full h-full p-8 object-cover filter brightness-[0.9] contrast-[1.05] transition-transform duration-500 group-hover:scale-105"
               loading="eager"
             />
-
-            {/* Bottom Dark Fade into background */}
-           
           </div>
 
           {/* Floating Aesthetic Badge */}
@@ -189,7 +197,7 @@ const Hero = () => {
           {/* Stat 1 */}
           <div className="flex flex-col items-center lg:items-end">
             <span className="font-bebas text-5xl sm:text-6xl lg:text-7xl text-[#FF7A00] leading-none drop-shadow-md">
-              <AnimatedCounter value={3} suffix="+" />
+              <AnimatedCounter value={yearsExp} suffix="+" />
             </span>
             <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-white/60 mt-1">
               Years Experience
@@ -201,7 +209,7 @@ const Hero = () => {
           {/* Stat 2 */}
           <div className="flex flex-col items-center lg:items-end">
             <span className="font-bebas text-5xl sm:text-6xl lg:text-7xl text-white leading-none drop-shadow-md">
-              <AnimatedCounter value={40} suffix="+" />
+              <AnimatedCounter value={projectsCount} suffix="+" />
             </span>
             <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-white/60 mt-1">
               Projects Completed

@@ -12,6 +12,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 
 import { portfolioData } from '../data/portfolioData';
+import { usePortfolio } from '../context/PortfolioContext';
 
 const toolIconMap = {
   "Adobe Photoshop": <Image size={18} />,
@@ -34,7 +35,8 @@ const ProjectDetails = () => {
   const [lightboxImage, setLightboxImage] = useState(null);
 
   // Find current project by slug
-  const projects = portfolioData.projects;
+  const { data } = usePortfolio();
+  const projects = data?.projects || portfolioData.projects;
   const projectIndex = projects.findIndex(p => p.slug === slug);
   const project = projects[projectIndex];
 

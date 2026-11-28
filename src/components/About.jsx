@@ -2,9 +2,11 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { User } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
+import { usePortfolio } from '../context/PortfolioContext';
 
 const About = () => {
-  const { bio } = portfolioData.about;
+  const { data } = usePortfolio();
+  const bio = data?.about?.bio || portfolioData.about.bio;
 
   return (
     <section id="about" className="relative py-24 overflow-hidden">

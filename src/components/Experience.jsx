@@ -2,10 +2,12 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Briefcase, GraduationCap, Calendar, MapPin, Building, BookOpen } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
+import { usePortfolio } from '../context/PortfolioContext';
 
 const Experience = () => {
-  const experiences = portfolioData.experiences;
-  const education = portfolioData.education;
+  const { data } = usePortfolio();
+  const experiences = data?.experiences || portfolioData.experiences;
+  const education = data?.education || portfolioData.education;
 
   return (
     <section id="experience" className="relative py-24 overflow-hidden">

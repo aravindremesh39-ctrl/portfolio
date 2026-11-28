@@ -7,6 +7,7 @@ import {
   Briefcase, Star, Image as ImageIcon
 } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
+import { usePortfolio } from '../context/PortfolioContext';
 
 /* ─── Category definitions ─────────────────────────────────────────────── */
 const CATEGORIES = [
@@ -159,8 +160,8 @@ const CategoryCard = ({ cat, count, onClick }) => {
 /* ─── Main Component ────────────────────────────────────────────────────── */
 const Projects = () => {
   const [activeCategory, setActiveCategory] = useState(null);
-
-  const projects = portfolioData.projects;
+  const { data } = usePortfolio();
+  const projects = data?.projects || portfolioData.projects;
 
   // Count per category
   const countMap = useMemo(() => {

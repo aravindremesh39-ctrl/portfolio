@@ -4,9 +4,13 @@ import { Mail, Phone, MapPin, Send, CheckCircle2, Sparkles } from 'lucide-react'
 import { FaLinkedinIn, FaGithub, FaInstagram, FaBehance, FaDribbble } from 'react-icons/fa';
 import confetti from 'canvas-confetti';
 import { portfolioData } from '../data/portfolioData';
+import { usePortfolio } from '../context/PortfolioContext';
 
 const Contact = () => {
-  const { email, phone, location, availability } = portfolioData.personalInfo;
+  const { data } = usePortfolio();
+  const personalInfo = data?.personalInfo || portfolioData.personalInfo;
+  const { email, phone, location, availability } = personalInfo;
+  const socials = data?.socials || portfolioData.socials;
   
   const [formData, setFormData] = useState({
     name: '',
@@ -179,7 +183,7 @@ const Contact = () => {
                 CONNECT ON SOCIALS
               </span>
               <div className="flex flex-wrap gap-3">
-                {portfolioData.socials.map((s) => (
+                {socials.map((s) => (
                   <a
                     key={s.name}
                     href={s.url}

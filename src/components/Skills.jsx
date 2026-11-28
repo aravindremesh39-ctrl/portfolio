@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Cpu, Layout, Palette, Image, PenTool, Film, Video, Sliders, Figma, Sparkles, Box } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
+import { usePortfolio } from '../context/PortfolioContext';
 
 const skillIconMap = {
   "UI Design": <Layout size={22} />,
@@ -19,7 +20,8 @@ const skillIconMap = {
 };
 
 const Skills = () => {
-  const skillCategories = portfolioData.skills;
+  const { data } = usePortfolio();
+  const skillCategories = data?.skills || portfolioData.skills;
   const [selectedCategory, setSelectedCategory] = useState('All');
 
   const categoryNames = ['All', ...skillCategories.map(c => c.category)];
