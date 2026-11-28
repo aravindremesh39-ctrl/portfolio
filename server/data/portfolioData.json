@@ -692,7 +692,7 @@
       "order": 1
     },
     "about": {
-      "visible": true,
+      "visible": false,
       "title": "Biography",
       "order": 2
     },
@@ -758,8 +758,8 @@
     "siteName": "Aravind Ramesh Portfolio",
     "siteUrl": "http://localhost:5173",
     "adminEmail": "aravindmr1347@gmail.com",
-    "lastSaved": "2026-11-28T15:21:47.468Z",
-    "lastPublished": "2026-11-28T15:21:47.468Z",
+    "lastSaved": "2026-11-28T15:23:32.326Z",
+    "lastPublished": "2026-11-28T15:23:32.326Z",
     "hasUnpublishedChanges": false,
     "version": "2.5.0"
   }
