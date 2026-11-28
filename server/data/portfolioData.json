@@ -785,17 +785,17 @@
     }
   },
   "design": {
-    "primaryColor": "#E11D48",
-    "brightColor": "#F43F5E",
-    "darkColor": "#9F1239",
-    "bgColor": "#0A0A0A",
-    "cardBg": "#141414",
+    "primaryColor": "#1af50a",
+    "brightColor": "#3CF72F",
+    "darkColor": "#14BF08",
+    "bgColor": "#0B0B0C",
+    "cardBg": "#161618",
     "enableGalaxyAnimation": true,
     "enableCustomCursor": true,
     "enableGrainOverlay": true,
     "starDensity": "minimal",
-    "themePreset": "Crimson Ember",
-    "name": "Crimson Ember"
+    "themePreset": "Custom Palette",
+    "name": "Warm Solar Gold"
   },
   "seo": {
     "title": "Aravind Ramesh | UI/UX Designer & Graphic Artist",
@@ -810,8 +810,8 @@
     "siteName": "Aravind Ramesh Portfolio",
     "siteUrl": "http://localhost:5173",
     "adminEmail": "aravindmr1347@gmail.com",
-    "lastSaved": "2026-11-28T17:20:43.057Z",
-    "lastPublished": "2026-11-28T17:20:43.057Z",
+    "lastSaved": "2026-11-28T17:22:12.732Z",
+    "lastPublished": "2026-11-28T17:22:12.732Z",
     "hasUnpublishedChanges": false,
     "version": "2.5.0"
   }
