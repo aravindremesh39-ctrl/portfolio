@@ -186,6 +186,52 @@
   ],
   "projects": [
     {
+      "id": 1795934936919,
+      "slug": "project-1795934936919",
+      "title": "Spotify Motion Graphic",
+      "category": "Videos",
+      "type": "video",
+      "year": "2020",
+      "client": "Studio Client",
+      "duration": "3 Weeks",
+      "role": "Lead Designer",
+      "industry": "Digital Arts",
+      "tech": [
+        "Adobe Photoshop",
+        "Adobe Illustrator"
+      ],
+      "coverImage": [
+        "/assets/sp.mp4"
+      ],
+      "description": "A brief summary of this creative project showcasing visual storytelling, digital craft and precision.",
+      "overview": "Detailed project overview explaining background goals, aesthetic intent, and creative direction.",
+      "gallery": [],
+      "liveUrl": ""
+    },
+    {
+      "id": 1795934787865,
+      "slug": "project-1795934787865",
+      "title": "Motion Graphic",
+      "category": "Videos",
+      "type": "video",
+      "year": "2020",
+      "client": "Studio Client",
+      "duration": "3 Weeks",
+      "role": "Lead Designer",
+      "industry": "Digital Arts",
+      "tech": [
+        "Adobe Photoshop",
+        "Adobe Illustrator"
+      ],
+      "coverImage": [
+        "/assets/airpods_fi.mp4"
+      ],
+      "description": "A brief summary of this creative project showcasing visual storytelling, digital craft and precision.",
+      "overview": "Detailed project overview explaining background goals, aesthetic intent, and creative direction.",
+      "gallery": [],
+      "liveUrl": ""
+    },
+    {
       "id": 1795886232469,
       "slug": "project-1795886232469",
       "title": "New Creative Project",
@@ -810,8 +856,8 @@
     "siteName": "Aravind Ramesh Portfolio",
     "siteUrl": "http://localhost:5173",
     "adminEmail": "aravindmr1347@gmail.com",
-    "lastSaved": "2026-11-29T05:53:50.253Z",
-    "lastPublished": "2026-11-29T05:53:50.253Z",
+    "lastSaved": "2026-11-29T06:49:39.867Z",
+    "lastPublished": "2026-11-29T06:49:39.867Z",
     "hasUnpublishedChanges": false,
     "version": "2.5.0"
   }
