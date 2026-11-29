@@ -493,7 +493,7 @@
       "id": 4,
       "slug": "Kepler-452 B | Space Story",
       "title": "Kepler-452 B | Space Story",
-      "category": "2D",
+      "category": "Animation",
       "year": "2021",
       "type": "video",
       "duration": "3 Weeks",
@@ -544,9 +544,7 @@
           "label": "On Schedule"
         }
       ],
-      "gallery": [
-        "/assets/coverImage.jp"
-      ],
+      "gallery": [],
       "liveUrl": "https://behance.net"
     },
     {
@@ -831,17 +829,17 @@
     }
   },
   "design": {
-    "primaryColor": "#FF7A00",
-    "brightColor": "#FF8A1F",
-    "darkColor": "#C95F00",
-    "bgColor": "#0B0B0B",
-    "cardBg": "#151515",
+    "primaryColor": "#E11D48",
+    "brightColor": "#F43F5E",
+    "darkColor": "#9F1239",
+    "bgColor": "#0A0A0A",
+    "cardBg": "#141414",
     "enableGalaxyAnimation": true,
     "enableCustomCursor": true,
     "enableGrainOverlay": true,
     "starDensity": "minimal",
-    "themePreset": "Signature Luxury Orange",
-    "name": "Signature Luxury Orange"
+    "themePreset": "Crimson Ember",
+    "name": "Crimson Ember"
   },
   "seo": {
     "title": "Aravind Ramesh | UI/UX Designer & Graphic Artist",
@@ -856,8 +854,8 @@
     "siteName": "Aravind Ramesh Portfolio",
     "siteUrl": "http://localhost:5173",
     "adminEmail": "aravindmr1347@gmail.com",
-    "lastSaved": "2026-11-29T06:49:39.867Z",
-    "lastPublished": "2026-11-29T06:49:39.867Z",
+    "lastSaved": "2026-11-29T15:26:30.656Z",
+    "lastPublished": "2026-11-29T15:26:30.656Z",
     "hasUnpublishedChanges": false,
     "version": "2.5.0"
   }
