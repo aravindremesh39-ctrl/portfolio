@@ -20,7 +20,8 @@ import {
   FolderGit2,
   ExternalLink,
   LogOut,
-  ShieldCheck
+  ShieldCheck,
+  BarChart3
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePortfolio } from '../../context/PortfolioContext';
@@ -47,6 +48,7 @@ const AdminSidebar = ({ isOpen, onClose }) => {
 
   const mainLinks = [
     { name: 'Overview', path: '/admin', icon: LayoutDashboard, exact: true },
+    { name: 'Website Analytics', path: '/admin/analytics', icon: BarChart3 },
     { name: 'Design Customizer', path: '/admin/design', icon: Palette },
     { name: 'Media Library', path: '/admin/media', icon: Image },
     { name: 'Section Control', path: '/admin/sections', icon: Layers },

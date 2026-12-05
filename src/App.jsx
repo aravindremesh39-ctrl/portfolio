@@ -7,6 +7,7 @@ import Home from './pages/Home';
 import ProjectDetails from './pages/ProjectDetails';
 import CustomCursor from './components/CustomCursor';
 import GalaxyBackground from './components/GalaxyBackground';
+import VisitorTracker from './components/VisitorTracker';
 
 // Context Providers
 import { AuthProvider } from './context/AuthContext';
@@ -18,6 +19,7 @@ import ProtectedRoute from './admin/components/ProtectedRoute';
 import AdminLayout from './admin/AdminLayout';
 import LoginPage from './admin/pages/LoginPage';
 import OverviewPage from './admin/pages/OverviewPage';
+import AnalyticsPage from './admin/pages/AnalyticsPage';
 import DesignCustomizationPage from './admin/pages/DesignCustomizationPage';
 import MediaLibraryPage from './admin/pages/MediaLibraryPage';
 import SectionManagementPage from './admin/pages/SectionManagementPage';
@@ -104,6 +106,9 @@ const AppContent = () => {
       {/* Galaxy Background */}
       {(!isAdmin && design.enableGalaxyAnimation !== false) && <GalaxyBackground />}
 
+      {/* Privacy-Conscious Public Visitor Analytics Tracker */}
+      <VisitorTracker />
+
       {/* Routes Viewport */}
       <Routes location={location} key={location.pathname}>
         {/* Public Website Routes */}
@@ -118,6 +123,9 @@ const AppContent = () => {
           <Route path="/admin" element={<AdminLayout />}>
             {/* 1. Dashboard Overview */}
             <Route index element={<OverviewPage />} />
+
+            {/* Website Analytics */}
+            <Route path="analytics" element={<AnalyticsPage />} />
 
             {/* 2. Content Editors */}
             <Route path="content/hero" element={<HeroEditor />} />

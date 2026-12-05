@@ -41,6 +41,11 @@ import {
   saveGeminiConfigLocally,
   analyzeProjectImages
 } from './aiService.js';
+import {
+  trackVisitorEvent,
+  getAnalyticsReport,
+  resetAnalyticsStore
+} from './analyticsManager.js';
 
 const MAX_JSON_BODY = 60 * 1024 * 1024;    // 60 MB for legacy base64 uploads
 const MAX_BINARY_BODY = 150 * 1024 * 1024; // 150 MB for streaming binary video uploads
@@ -233,6 +238,20 @@ export async function handleApiRequest(req, res) {
       return sendJson(res, 200, { user: authResult.session });
     }
 
+    // POST /api/analytics/track (Public privacy-conscious visitor & pageview tracker)
+    if (method === 'POST' && pathname === '/api/analytics/track') {
+      const body = await parseJsonBody(req).catch(() => ({}));
+      const result = trackVisitorEvent({
+        visitorId: body.visitorId,
+        path: body.path,
+        referrer: body.referrer,
+        screenWidth: body.screenWidth,
+        eventType: body.eventType || 'pageview',
+        headers: req.headers
+      });
+      return sendJson(res, 200, { ok: true, ...result });
+    }
+
     // ── Protected Admin Routes ───────────────────────────────────────────────
 
     // POST /api/auth/change-password
@@ -404,6 +423,28 @@ export async function handleApiRequest(req, res) {
       const { imageUrls, hintTitle } = await parseJsonBody(req);
       const generated = await analyzeProjectImages({ imageUrls, hintTitle });
       return sendJson(res, 200, { success: true, generated });
+    }
+
+    // ── Protected Website Analytics Routes ──────────────────────────────────
+
+    // GET /api/admin/analytics?range=7d|30d|90d|custom&start=YYYY-MM-DD&end=YYYY-MM-DD
+    if (method === 'GET' && pathname === '/api/admin/analytics') {
+      const authResult = requireAuth(req, res);
+      if (!authResult) return;
+      const report = getAnalyticsReport({
+        range: parsed.query.range || '7d',
+        start: parsed.query.start || '',
+        end: parsed.query.end || ''
+      });
+      return sendJson(res, 200, report);
+    }
+
+    // POST /api/admin/analytics/reset
+    if (method === 'POST' && pathname === '/api/admin/analytics/reset') {
+      const authResult = requireAuth(req, res);
+      if (!authResult) return;
+      resetAnalyticsStore();
+      return sendJson(res, 200, { success: true, message: 'Analytics data cleared' });
     }
 
     // ── Media Management Routes ─────────────────────────────────────────────
