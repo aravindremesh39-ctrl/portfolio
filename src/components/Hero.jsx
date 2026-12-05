@@ -127,14 +127,14 @@ const Hero = () => {
           className="lg:col-span-4 flex flex-col justify-center text-left z-20"
         >
           {/* Cursive Greeting */}
-          <span className="font-script text-4xl sm:text-5xl md:text-6xl text-accentOrange mb-1 drop-shadow-md">
+          <span className="font-script text-4xl sm:text-5xl md:text-6xl text-white mb-1 drop-shadow-md">
             {personalInfo.greeting || "Hello, I'm"}
           </span>
 
           {/* Headline Name */}
           <h1 className="font-bebas text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-white tracking-tight leading-[0.9]">
             {firstName}<br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-white/70">
+            <span className="text-accentOrange">
               {lastName}
             </span>
           </h1>
@@ -174,7 +174,7 @@ const Hero = () => {
           className="lg:col-span-5 flex justify-center items-center relative my-6 lg:my-0 group z-20"
         >
           {/* Outer Frame Container */}
-          <div className="relative w-full max-w-[340px] sm:max-w-[400px] lg:max-w-[420px] aspect-[4/5] rounded-4xl overflow-hidden transition-transform duration-500">
+          <div className="relative w-full max-w-[340px] sm:max-w-[400px] lg:max-w-[420px] aspect-[4/5] rounded-3xl overflow-hidden border border-accentOrange/40 bg-cardBg/40 transition-transform duration-500">
             
             {/* Portrait Image (Overlaps PORTFOLIO background text) */}
             <img

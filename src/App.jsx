@@ -91,7 +91,7 @@ const AppContent = () => {
     <div
       className={`relative text-white min-h-screen font-poppins ${
         isAdmin
-          ? 'bg-[#0B0B0B] selection:bg-[#FF7A00] selection:text-white'
+          ? 'bg-[#050505] selection:bg-[#A020F0] selection:text-white'
           : 'bg-darkBg selection:bg-accentOrange selection:text-white'
       }`}
     >

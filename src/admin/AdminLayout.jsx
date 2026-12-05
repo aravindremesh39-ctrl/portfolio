@@ -8,7 +8,7 @@ const AdminLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#0B0B0B] text-white flex font-poppins selection:bg-[#FF7A00] selection:text-white">
+    <div className="min-h-screen bg-[#050505] text-white flex font-poppins selection:bg-[#A020F0] selection:text-white">
       {/* Sidebar Navigation */}
       <AdminSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 

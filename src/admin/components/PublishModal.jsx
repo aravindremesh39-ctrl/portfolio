@@ -85,12 +85,12 @@ const PublishModal = ({ isOpen, onClose }) => {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
           transition={{ duration: 0.2 }}
-          className="relative w-full max-w-lg bg-[#141414] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 font-poppins"
+          className="relative w-full max-w-lg bg-[#111111] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 font-poppins"
         >
           {/* Top Bar */}
           <div className="flex items-start justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#FF7A00]/15 border border-[#FF7A00]/30 text-[#FF7A00] flex items-center justify-center shrink-0 shadow-orange-glow">
+              <div className="w-12 h-12 rounded-2xl bg-[#A020F0]/15 border border-[#A020F0]/30 text-[#A020F0] flex items-center justify-center shrink-0 shadow-orange-glow">
                 <Send size={22} className={isPublishing ? 'animate-bounce' : ''} />
               </div>
               <div>
@@ -123,7 +123,7 @@ const PublishModal = ({ isOpen, onClose }) => {
               />
               <span className="text-white/80 font-medium">
                 {isConfigured ? (
-                  <>Connected to <span className="text-[#FF7A00] font-mono">{repoFull}</span> ({branchName})</>
+                  <>Connected to <span className="text-[#A020F0] font-mono">{repoFull}</span> ({branchName})</>
                 ) : (
                   <span className="text-amber-400">
                     {githubStatus?.configured ? 'GitHub Connection Error' : 'GitHub Token Not Configured'}
@@ -150,7 +150,7 @@ const PublishModal = ({ isOpen, onClose }) => {
                   <div>
                     <strong className="block font-semibold mb-1">GitHub Token Needed for Auto-Deploy:</strong>
                     Content saves locally now. To push commits automatically to GitHub &amp; trigger Vercel builds, add your <code className="bg-black/40 px-1.5 py-0.5 rounded text-white font-mono">GITHUB_TOKEN</code> under{' '}
-                    <Link to="/admin/settings" onClick={onClose} className="text-[#FF7A00] underline font-semibold">
+                    <Link to="/admin/settings" onClick={onClose} className="text-[#A020F0] underline font-semibold">
                       System Settings
                     </Link>.
                   </div>
@@ -167,22 +167,22 @@ const PublishModal = ({ isOpen, onClose }) => {
                   value={commitMessage}
                   onChange={(e) => setCommitMessage(e.target.value)}
                   placeholder="e.g. Update portfolio content from admin dashboard"
-                  className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#FF7A00] focus:outline-none transition-colors"
+                  className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#A020F0] focus:outline-none transition-colors"
                 />
               </div>
 
               {/* Info checklist */}
               <div className="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-2 text-xs text-white/70">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="text-[#FF7A00] shrink-0" />
+                  <CheckCircle2 size={14} className="text-[#A020F0] shrink-0" />
                   <span>Validates &amp; updates <code className="text-white/90 font-mono">src/data/portfolioData.json</code></span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="text-[#FF7A00] shrink-0" />
+                  <CheckCircle2 size={14} className="text-[#A020F0] shrink-0" />
                   <span>Commits newly added images &amp; videos in <code className="text-white/90 font-mono">public/assets/</code></span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="text-[#FF7A00] shrink-0" />
+                  <CheckCircle2 size={14} className="text-[#A020F0] shrink-0" />
                   <span>Prevents empty duplicate commits &amp; triggers Vercel rebuild</span>
                 </div>
               </div>
@@ -200,7 +200,7 @@ const PublishModal = ({ isOpen, onClose }) => {
                   type="button"
                   onClick={handleStartPublish}
                   disabled={isPublishing}
-                  className="px-6 py-2.5 rounded-xl bg-[#FF7A00] text-white font-bebas text-base tracking-widest hover:bg-[#FF8A1F] transition-all shadow-orange-glow flex items-center gap-2 disabled:opacity-50"
+                  className="px-6 py-2.5 rounded-xl bg-[#A020F0] text-white font-bebas text-base tracking-widest hover:bg-[#B84DFF] transition-all shadow-orange-glow flex items-center gap-2 disabled:opacity-50"
                 >
                   <Send size={15} />
                   <span>PUBLISH NOW</span>
@@ -213,8 +213,8 @@ const PublishModal = ({ isOpen, onClose }) => {
           {publishStep === 'committing' && (
             <div className="py-8 text-center flex flex-col items-center">
               <div className="relative w-16 h-16 mb-5">
-                <div className="absolute inset-0 rounded-full border-2 border-[#FF7A00]/20 animate-ping" />
-                <div className="w-16 h-16 rounded-full bg-[#FF7A00]/20 border border-[#FF7A00] flex items-center justify-center text-[#FF7A00]">
+                <div className="absolute inset-0 rounded-full border-2 border-[#A020F0]/20 animate-ping" />
+                <div className="w-16 h-16 rounded-full bg-[#A020F0]/20 border border-[#A020F0] flex items-center justify-center text-[#A020F0]">
                   <Loader2 size={28} className="animate-spin" />
                 </div>
               </div>
@@ -250,14 +250,14 @@ const PublishModal = ({ isOpen, onClose }) => {
                 <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="text-white/50 flex items-center gap-1.5 font-mono">
-                      <GitCommit size={14} className="text-[#FF7A00]" />
+                      <GitCommit size={14} className="text-[#A020F0]" />
                       Commit SHA:
                     </span>
                     <a
                       href={publishResult.github.commitUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#FF7A00] font-mono hover:underline flex items-center gap-1 font-semibold"
+                      className="text-[#A020F0] font-mono hover:underline flex items-center gap-1 font-semibold"
                     >
                       <span>{publishResult.github.commitSha}</span>
                       <ExternalLink size={12} />
@@ -282,8 +282,8 @@ const PublishModal = ({ isOpen, onClose }) => {
                       <span className="inline-flex items-center gap-1.5 font-medium">
                         {isTrackingDeployment ? (
                           <>
-                            <Loader2 size={12} className="animate-spin text-[#FF7A00]" />
-                            <span className="text-[#FF7A00]">Building &amp; Deploying...</span>
+                            <Loader2 size={12} className="animate-spin text-[#A020F0]" />
+                            <span className="text-[#A020F0]">Building &amp; Deploying...</span>
                           </>
                         ) : deploymentState === 'ready' ? (
                           <>
@@ -312,7 +312,7 @@ const PublishModal = ({ isOpen, onClose }) => {
                   href={liveSiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 py-3 rounded-xl bg-[#FF7A00] text-white font-bebas text-base tracking-widest hover:bg-[#FF8A1F] transition-all shadow-orange-glow flex items-center justify-center gap-2"
+                  className="flex-1 py-3 rounded-xl bg-[#A020F0] text-white font-bebas text-base tracking-widest hover:bg-[#B84DFF] transition-all shadow-orange-glow flex items-center justify-center gap-2"
                 >
                   <Globe size={15} />
                   <span>VISIT LIVE WEBSITE</span>
@@ -348,7 +348,7 @@ const PublishModal = ({ isOpen, onClose }) => {
                 <button
                   type="button"
                   onClick={handleStartPublish}
-                  className="px-6 py-2.5 rounded-xl bg-[#FF7A00] text-white font-bebas text-base tracking-widest hover:bg-[#FF8A1F] transition-all shadow-orange-glow flex items-center gap-2"
+                  className="px-6 py-2.5 rounded-xl bg-[#A020F0] text-white font-bebas text-base tracking-widest hover:bg-[#B84DFF] transition-all shadow-orange-glow flex items-center gap-2"
                 >
                   <RefreshCw size={14} />
                   <span>TRY AGAIN</span>

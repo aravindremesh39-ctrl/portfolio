@@ -2,24 +2,33 @@ import React, { useEffect, useRef } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { hexToRgbCommas, normalizeHex } from '../utils/themeUtils';
 
+/**
+ * Halftone & Dotted Particle Background
+ * ─────────────────────────────────────────────────────────────────────────────
+ * Matches the Black + White + Purple reference aesthetic:
+ *   • Deep #050505 black background across all sections
+ *   • Subtle white & purple halftone dotted particle waves around left & right edges
+ *   • Clean, uncluttered center area for crisp typography and readability
+ *   • Varied dot sizes & soft corner purple glows
+ *   • Lightweight 60fps requestAnimationFrame with smooth mouse parallax
+ */
 const TWO_PI = Math.PI * 2;
-const rand = (min, max) => min + Math.random() * (max - min);
 const lerp = (a, b, t) => a + (b - a) * t;
-const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
 
 const GalaxyBackground = () => {
   const { data } = usePortfolio();
-  const primaryHex = normalizeHex(data?.design?.primaryColor, '#FF7A00');
-  const brightHex = normalizeHex(data?.design?.brightColor, '#FF8A1F');
-  const primaryCommas = hexToRgbCommas(primaryHex, '#FF7A00');
-  const brightCommas = hexToRgbCommas(brightHex, '#FF8A1F');
+  const primaryHex = normalizeHex(data?.design?.primaryColor, '#A020F0');
+  const brightHex = normalizeHex(data?.design?.brightColor, '#B84DFF');
+  const primaryCommas = hexToRgbCommas(primaryHex, '#A020F0');
+  const brightCommas = hexToRgbCommas(brightHex, '#B84DFF');
 
   const canvasRef = useRef(null);
   const mouseRef = useRef({
     x: -9999,
     y: -9999,
-    smoothX: -9999,
-    smoothY: -9999,
+    smoothX: 0,
+    smoothY: 0,
+    initialized: false,
   });
   const rafRef = useRef(null);
   const isReducedMotion = useRef(false);
@@ -31,89 +40,113 @@ const GalaxyBackground = () => {
     if (!canvas) return;
     const ctx = canvas.getContext('2d', { alpha: true });
 
-    const STAR_PALETTE = [
-      '255, 255, 255',
-      '250, 240, 230',
-      brightCommas,
-      primaryCommas,
-    ];
-
     let width = 0;
     let height = 0;
-    let stars = [];
-    let dust = [];
-    let atmosphereCache = null;
+    let dots = [];
+    let glowCache = null;
 
-    const buildAtmosphereCache = (w, h) => {
+    const buildEdgeGlowCache = (w, h) => {
       const offCanvas = document.createElement('canvas');
       offCanvas.width = w;
       offCanvas.height = h;
       const oCtx = offCanvas.getContext('2d');
 
-      const topGlow = oCtx.createRadialGradient(w * 0.5, h * 0.3, 0, w * 0.5, h * 0.3, w * 0.5);
-      topGlow.addColorStop(0, `rgba(${primaryCommas}, 0.025)`);
-      topGlow.addColorStop(0.6, `rgba(${primaryCommas}, 0.008)`);
-      topGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-
-      oCtx.fillStyle = topGlow;
+      // Subtle purple glow on top-left edge
+      const leftGlow = oCtx.createRadialGradient(w * 0.04, h * 0.18, 0, w * 0.04, h * 0.18, w * 0.32);
+      leftGlow.addColorStop(0, `rgba(${primaryCommas}, 0.12)`);
+      leftGlow.addColorStop(0.5, `rgba(${primaryCommas}, 0.035)`);
+      leftGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      oCtx.fillStyle = leftGlow;
       oCtx.fillRect(0, 0, w, h);
 
-      const bottomGlow = oCtx.createRadialGradient(w * 0.7, h * 0.8, 0, w * 0.7, h * 0.8, w * 0.45);
-      bottomGlow.addColorStop(0, `rgba(${brightCommas}, 0.018)`);
-      bottomGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-
-      oCtx.fillStyle = bottomGlow;
+      // Subtle purple glow on bottom-right edge
+      const rightGlow = oCtx.createRadialGradient(w * 0.96, h * 0.85, 0, w * 0.96, h * 0.85, w * 0.34);
+      rightGlow.addColorStop(0, `rgba(${brightCommas}, 0.11)`);
+      rightGlow.addColorStop(0.5, `rgba(${primaryCommas}, 0.03)`);
+      rightGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      oCtx.fillStyle = rightGlow;
       oCtx.fillRect(0, 0, w, h);
 
       return offCanvas;
     };
 
-    const makeStar = (w, h) => {
-      const layer = Math.floor(rand(0, 3));
-      const sizes = [0.55, 0.85, 1.4];
-      const speeds = [0.015, 0.035, 0.07];
-      const parallaxes = [0.006, 0.014, 0.028];
+    const buildHalftoneParticles = (w, h) => {
+      const list = [];
+      const spacing = w < 640 ? 22 : 18;
+      const cols = Math.ceil(w / spacing) + 1;
+      const rows = Math.ceil(h / spacing) + 1;
 
-      return {
-        x: rand(0, w),
-        y: rand(0, h),
-        vx: (Math.random() - 0.5) * speeds[layer],
-        vy: (Math.random() - 0.5) * speeds[layer],
-        radius: sizes[layer],
-        layer,
-        parallaxFactor: parallaxes[layer],
-        baseAlpha: rand(0.25, 0.75),
-        alpha: 0,
-        twinkleT: rand(0, TWO_PI),
-        twinkleSpeed: rand(0.005, 0.015),
-        color: STAR_PALETTE[Math.floor(rand(0, STAR_PALETTE.length))],
-        offsetX: 0,
-        offsetY: 0,
-      };
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const baseX = c * spacing;
+          const baseY = r * spacing;
+          const nx = baseX / w; // 0..1
+          const ny = baseY / h; // 0..1
+
+          // Concentrate dots along left & right edges and fade cleanly toward center
+          const edgeDist = Math.min(nx, 1 - nx); // 0 at edge, 0.5 at center
+          const edgeMask = Math.max(0, 1 - edgeDist / 0.28); // only within ~28% of left/right edges
+          if (edgeMask <= 0.02) continue;
+
+          // Subtle diagonal wave modulation for organic halftone flow
+          const wave = Math.sin(nx * 9 + ny * 5) * 0.5 + 0.5;
+          const densityProb = edgeMask * (0.45 + wave * 0.55);
+          if (Math.random() > densityProb) continue;
+
+          const isPurple = Math.random() < (0.58 + (1 - edgeMask) * 0.15);
+          const color = isPurple
+            ? (Math.random() < 0.7 ? primaryCommas : brightCommas)
+            : '255, 255, 255';
+
+          const radius = (0.55 + edgeMask * 1.15) * (0.7 + Math.random() * 0.6);
+          const baseAlpha = edgeMask * (isPurple ? 0.55 : 0.42) * (0.5 + Math.random() * 0.5);
+
+          list.push({
+            baseX,
+            baseY,
+            radius,
+            color,
+            baseAlpha,
+            phase: (c * 0.25 + r * 0.35) % TWO_PI,
+            speed: 0.012 + Math.random() * 0.012,
+            amp: 1.5 + edgeMask * 3.5,
+            parallax: 0.008 + edgeMask * 0.018,
+          });
+        }
+      }
+
+      // Add a few sparse ambient floating micro-dots near top/bottom outer margins
+      const ambientCount = Math.min(40, Math.floor((w * h) / 40000));
+      for (let i = 0; i < ambientCount; i++) {
+        const onLeft = Math.random() < 0.5;
+        const baseX = onLeft ? Math.random() * w * 0.22 : w - Math.random() * w * 0.22;
+        const baseY = Math.random() * h;
+        const isPurple = Math.random() < 0.5;
+        list.push({
+          baseX,
+          baseY,
+          radius: 0.7 + Math.random() * 1.1,
+          color: isPurple ? brightCommas : '255, 255, 255',
+          baseAlpha: 0.15 + Math.random() * 0.3,
+          phase: Math.random() * TWO_PI,
+          speed: 0.01 + Math.random() * 0.01,
+          amp: 2.5,
+          parallax: 0.02,
+        });
+      }
+
+      return list;
     };
-
-    const makeDust = (w, h) => ({
-      x: rand(0, w),
-      y: rand(0, h),
-      vx: (Math.random() - 0.5) * 0.08,
-      vy: (Math.random() - 0.5) * 0.08,
-      radius: rand(0.45, 0.9),
-      alpha: rand(0.06, 0.18),
-      color: Math.random() < 0.6 ? '255, 230, 200' : brightCommas,
-    });
 
     const resize = () => {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
-
-      const area = width * height;
-      const starCount = clamp(Math.floor(area / 14000), 45, 95);
-      const dustCount = clamp(Math.floor(area / 28000), 20, 45);
-
-      stars = Array.from({ length: starCount }, () => makeStar(width, height));
-      dust = Array.from({ length: dustCount }, () => makeDust(width, height));
-
-      atmosphereCache = buildAtmosphereCache(width, height);
+      dots = buildHalftoneParticles(width, height);
+      glowCache = buildEdgeGlowCache(width, height);
+      if (!mouseRef.current.initialized) {
+        mouseRef.current.smoothX = width * 0.5;
+        mouseRef.current.smoothY = height * 0.5;
+      }
     };
 
     resize();
@@ -122,117 +155,61 @@ const GalaxyBackground = () => {
     const onMouseMove = (e) => {
       mouseRef.current.x = e.clientX;
       mouseRef.current.y = e.clientY;
-
-      if (mouseRef.current.smoothX === -9999) {
-        mouseRef.current.smoothX = e.clientX;
-        mouseRef.current.smoothY = e.clientY;
-      }
+      mouseRef.current.initialized = true;
     };
 
     const onMouseLeave = () => {
-      mouseRef.current.x = -9999;
-      mouseRef.current.y = -9999;
+      mouseRef.current.x = width * 0.5;
+      mouseRef.current.y = height * 0.5;
     };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     document.documentElement.addEventListener('mouseleave', onMouseLeave);
 
+    let tick = 0;
     const render = () => {
       ctx.clearRect(0, 0, width, height);
 
-      if (mouseRef.current.x > 0) {
-        mouseRef.current.smoothX = lerp(mouseRef.current.smoothX, mouseRef.current.x, 0.08);
-        mouseRef.current.smoothY = lerp(mouseRef.current.smoothY, mouseRef.current.y, 0.08);
+      if (glowCache) {
+        ctx.drawImage(glowCache, 0, 0);
       }
 
-      const smX = mouseRef.current.smoothX;
-      const smY = mouseRef.current.smoothY;
-      const hasMouse = mouseRef.current.x > 0 && mouseRef.current.y > 0;
-
-      if (atmosphereCache) {
-        ctx.drawImage(atmosphereCache, 0, 0);
-      }
-
-      const GRAV_RADIUS = 140;
-
-      stars.forEach((s) => {
-        s.x += s.vx;
-        s.y += s.vy;
-
-        if (s.x < -10) s.x = width + 10;
-        if (s.x > width + 10) s.x = -10;
-        if (s.y < -10) s.y = height + 10;
-        if (s.y > height + 10) s.y = -10;
-
-        s.twinkleT += s.twinkleSpeed;
-        s.alpha = s.baseAlpha * (0.75 + 0.25 * Math.sin(s.twinkleT));
-
-        let finalX = s.x;
-        let finalY = s.y;
-
-        if (hasMouse) {
-          const parallaxX = (smX - width * 0.5) * s.parallaxFactor;
-          const parallaxY = (smY - height * 0.5) * s.parallaxFactor;
-          finalX += parallaxX;
-          finalY += parallaxY;
-
-          if (!isReducedMotion.current && s.layer >= 1) {
-            const dx = smX - s.x;
-            const dy = smY - s.y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-
-            if (dist < GRAV_RADIUS && dist > 1) {
-              const normDist = (GRAV_RADIUS - dist) / GRAV_RADIUS;
-              const pullForce = normDist * 8;
-              s.offsetX = lerp(s.offsetX, (dx / dist) * pullForce, 0.05);
-              s.offsetY = lerp(s.offsetY, (dy / dist) * pullForce, 0.05);
-            } else {
-              s.offsetX = lerp(s.offsetX, 0, 0.03);
-              s.offsetY = lerp(s.offsetY, 0, 0.03);
-            }
-          }
+      if (!isReducedMotion.current) {
+        tick += 1;
+        if (mouseRef.current.initialized) {
+          mouseRef.current.smoothX = lerp(mouseRef.current.smoothX, mouseRef.current.x, 0.06);
+          mouseRef.current.smoothY = lerp(mouseRef.current.smoothY, mouseRef.current.y, 0.06);
         }
+      }
 
-        finalX += s.offsetX;
-        finalY += s.offsetY;
+      const offsetCenterX = mouseRef.current.smoothX - width * 0.5;
+      const offsetCenterY = mouseRef.current.smoothY - height * 0.5;
 
-        if (s.radius > 1.0) {
-          const haloSize = s.radius * 3.2;
-          const haloGrad = ctx.createRadialGradient(finalX, finalY, 0, finalX, finalY, haloSize);
-          haloGrad.addColorStop(0, `rgba(${s.color}, ${s.alpha * 0.4})`);
-          haloGrad.addColorStop(1, `rgba(${s.color}, 0)`);
+      for (let i = 0; i < dots.length; i++) {
+        const d = dots[i];
+        let x = d.baseX;
+        let y = d.baseY;
+        let alpha = d.baseAlpha;
 
-          ctx.beginPath();
-          ctx.arc(finalX, finalY, haloSize, 0, TWO_PI);
-          ctx.fillStyle = haloGrad;
-          ctx.fill();
+        if (!isReducedMotion.current) {
+          const t = tick * d.speed + d.phase;
+          x += Math.cos(t) * d.amp + offsetCenterX * d.parallax;
+          y += Math.sin(t) * d.amp + offsetCenterY * d.parallax;
+          alpha = d.baseAlpha * (0.75 + 0.25 * Math.sin(t * 1.4));
         }
 
         ctx.beginPath();
-        ctx.arc(finalX, finalY, s.radius, 0, TWO_PI);
-        ctx.fillStyle = `rgba(${s.color}, ${s.alpha})`;
+        ctx.arc(x, y, d.radius, 0, TWO_PI);
+        ctx.fillStyle = `rgba(${d.color}, ${alpha})`;
         ctx.fill();
-      });
+      }
 
-      dust.forEach((d) => {
-        d.x += d.vx;
-        d.y += d.vy;
-
-        if (d.x < 0) d.x = width;
-        if (d.x > width) d.x = 0;
-        if (d.y < 0) d.y = height;
-        if (d.y > height) d.y = 0;
-
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.radius, 0, TWO_PI);
-        ctx.fillStyle = `rgba(${d.color}, ${d.alpha})`;
-        ctx.fill();
-      });
-
-      rafRef.current = requestAnimationFrame(render);
+      if (!isReducedMotion.current) {
+        rafRef.current = requestAnimationFrame(render);
+      }
     };
 
-    rafRef.current = requestAnimationFrame(render);
+    render();
 
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);

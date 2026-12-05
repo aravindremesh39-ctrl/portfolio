@@ -66,7 +66,7 @@ const ServicesEditor = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs uppercase tracking-widest text-[#FF7A00] font-semibold">Content Editor</span>
+            <span className="text-xs uppercase tracking-widest text-[#A020F0] font-semibold">Content Editor</span>
             <span className="text-white/30">•</span>
             <span className="text-xs text-white/50">Services & Solutions</span>
           </div>
@@ -94,7 +94,7 @@ const ServicesEditor = () => {
             onClick={() => setEditingService(emptyService())}
             className="px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white hover:bg-white/20 text-xs font-semibold flex items-center gap-2 transition-all shadow-sm"
           >
-            <Plus size={16} className="text-[#FF7A00]" />
+            <Plus size={16} className="text-[#A020F0]" />
             <span>Add Service</span>
           </button>
 
@@ -102,7 +102,7 @@ const ServicesEditor = () => {
             type="button"
             onClick={() => saveDraft()}
             disabled={isSaving}
-            className="px-5 py-2.5 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm tracking-wider hover:bg-[#FF8A1F] transition-all flex items-center gap-2 shadow-orange-glow disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl bg-[#A020F0] text-white font-bebas text-sm tracking-wider hover:bg-[#B84DFF] transition-all flex items-center gap-2 shadow-orange-glow disabled:opacity-50"
           >
             <Save size={15} />
             <span>{isSaving ? 'SAVING...' : 'SAVE CHANGES'}</span>
@@ -118,7 +118,7 @@ const ServicesEditor = () => {
           >
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="px-2.5 py-1 rounded-full bg-[#FF7A00]/15 text-[#FF7A00] border border-[#FF7A00]/30 text-[10px] uppercase tracking-wider font-semibold">
+                <span className="px-2.5 py-1 rounded-full bg-[#A020F0]/15 text-[#A020F0] border border-[#A020F0]/30 text-[10px] uppercase tracking-wider font-semibold">
                   Icon: {srv.icon}
                 </span>
 
@@ -151,7 +151,7 @@ const ServicesEditor = () => {
                 <ul className="space-y-1.5 border-t border-white/5 pt-3">
                   {srv.features.map((f, i) => (
                     <li key={i} className="text-xs text-white/70 flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#FF7A00]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#A020F0]" />
                       <span>{f}</span>
                     </li>
                   ))}
@@ -166,7 +166,7 @@ const ServicesEditor = () => {
         <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4">
           <div onClick={() => setEditingService(null)} className="fixed inset-0 bg-black/85 backdrop-blur-md" />
 
-          <div className="relative w-full max-w-xl bg-[#141414] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 max-h-[90vh] overflow-y-auto">
+          <div className="relative w-full max-w-xl bg-[#111111] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 max-h-[90vh] overflow-y-auto">
             <h3 className="font-bebas text-2xl text-white tracking-wide mb-4 pb-3 border-b border-white/10">
               {editingService.title ? `EDIT: ${editingService.title}` : 'ADD SERVICE'}
             </h3>
@@ -182,7 +182,7 @@ const ServicesEditor = () => {
                     required
                     value={editingService.title}
                     onChange={(e) => setEditingService({ ...editingService, title: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                    className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
                   />
                 </div>
 
@@ -193,7 +193,7 @@ const ServicesEditor = () => {
                   <select
                     value={editingService.icon}
                     onChange={(e) => setEditingService({ ...editingService, icon: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#1A1A1A] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                    className="w-full px-3 py-2 rounded-xl bg-[#1A1A1A] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
                   >
                     {AVAILABLE_ICONS.map((ic) => (
                       <option key={ic} value={ic}>
@@ -212,7 +212,7 @@ const ServicesEditor = () => {
                   rows={3}
                   value={editingService.description}
                   onChange={(e) => setEditingService({ ...editingService, description: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00] resize-none"
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0] resize-none"
                 />
               </div>
 
@@ -227,7 +227,7 @@ const ServicesEditor = () => {
                     ...editingService,
                     features: e.target.value.split(',').map((s) => s.trim()).filter(Boolean)
                   })}
-                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
                 />
               </div>
 
@@ -241,7 +241,7 @@ const ServicesEditor = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm tracking-wider hover:bg-[#FF8A1F]"
+                  className="px-5 py-2 rounded-xl bg-[#A020F0] text-white font-bebas text-sm tracking-wider hover:bg-[#B84DFF]"
                 >
                   Save Service
                 </button>

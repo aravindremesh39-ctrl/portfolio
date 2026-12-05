@@ -32,7 +32,7 @@ const SeoPage = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs uppercase tracking-widest text-[#FF7A00] font-semibold">Discovery</span>
+            <span className="text-xs uppercase tracking-widest text-[#A020F0] font-semibold">Discovery</span>
             <span className="text-white/30">•</span>
             <span className="text-xs text-white/50">Search Engines &amp; Social Previews</span>
           </div>
@@ -45,7 +45,7 @@ const SeoPage = () => {
           type="button"
           onClick={() => saveDraft()}
           disabled={isSaving}
-          className="px-5 py-2.5 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm tracking-wider hover:bg-[#FF8A1F] transition-all flex items-center gap-2 shadow-orange-glow disabled:opacity-50"
+          className="px-5 py-2.5 rounded-xl bg-[#A020F0] text-white font-bebas text-sm tracking-wider hover:bg-[#B84DFF] transition-all flex items-center gap-2 shadow-orange-glow disabled:opacity-50"
         >
           <Save size={15} />
           <span>{isSaving ? 'SAVING...' : 'SAVE CHANGES'}</span>
@@ -68,7 +68,7 @@ const SeoPage = () => {
                 type="text"
                 value={seo.title}
                 onChange={(e) => handleChange('title', e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
               />
               <span className="text-[10px] text-white/40 block mt-1">
                 Current character count: {seo.title?.length || 0}
@@ -83,7 +83,7 @@ const SeoPage = () => {
                 rows={3}
                 value={seo.description}
                 onChange={(e) => handleChange('description', e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00] resize-none leading-relaxed"
+                className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0] resize-none leading-relaxed"
               />
               <span className="text-[10px] text-white/40 block mt-1">
                 Current character count: {seo.description?.length || 0}
@@ -98,7 +98,7 @@ const SeoPage = () => {
                 type="text"
                 value={seo.keywords}
                 onChange={(e) => handleChange('keywords', e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
               />
             </div>
 
@@ -111,7 +111,7 @@ const SeoPage = () => {
                 value={seo.canonicalUrl || ''}
                 onChange={(e) => handleChange('canonicalUrl', e.target.value)}
                 placeholder="https://..."
-                className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-[#FF7A00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-[#A020F0]"
               />
             </div>
           </div>
@@ -130,7 +130,7 @@ const SeoPage = () => {
                 type="text"
                 value={seo.ogTitle || seo.title}
                 onChange={(e) => handleChange('ogTitle', e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
               />
             </div>
 
@@ -142,7 +142,7 @@ const SeoPage = () => {
                 rows={2}
                 value={seo.ogDescription || seo.description}
                 onChange={(e) => handleChange('ogDescription', e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00] resize-none"
+                className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0] resize-none"
               />
             </div>
 
@@ -155,12 +155,12 @@ const SeoPage = () => {
                   type="text"
                   value={seo.ogImage || '/assets/portrait.png'}
                   onChange={(e) => handleChange('ogImage', e.target.value)}
-                  className="flex-1 px-4 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-[#FF7A00]"
+                  className="flex-1 px-4 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-[#A020F0]"
                 />
                 <button
                   type="button"
                   onClick={() => setMediaPickerOpen(true)}
-                  className="px-3.5 py-2 rounded-xl bg-[#FF7A00]/15 text-[#FF7A00] border border-[#FF7A00]/30 hover:bg-[#FF7A00] hover:text-white text-xs font-semibold shrink-0"
+                  className="px-3.5 py-2 rounded-xl bg-[#A020F0]/15 text-[#A020F0] border border-[#A020F0]/30 hover:bg-[#A020F0] hover:text-white text-xs font-semibold shrink-0"
                 >
                   Browse
                 </button>
@@ -173,7 +173,7 @@ const SeoPage = () => {
         <div className="lg:col-span-5 space-y-6">
           {/* Google Search Snippet Mockup */}
           <div className="glass-card p-6 rounded-3xl border border-white/10 space-y-3">
-            <span className="text-[11px] uppercase tracking-wider text-[#FF7A00] font-semibold flex items-center gap-1.5">
+            <span className="text-[11px] uppercase tracking-wider text-[#A020F0] font-semibold flex items-center gap-1.5">
               <Search size={14} /> Google Search Preview
             </span>
 
@@ -193,7 +193,7 @@ const SeoPage = () => {
 
           {/* Social Card Mockup */}
           <div className="glass-card p-6 rounded-3xl border border-white/10 space-y-3">
-            <span className="text-[11px] uppercase tracking-wider text-[#FF7A00] font-semibold flex items-center gap-1.5">
+            <span className="text-[11px] uppercase tracking-wider text-[#A020F0] font-semibold flex items-center gap-1.5">
               <Share2 size={14} /> Social Share Preview
             </span>
 

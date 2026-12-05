@@ -243,7 +243,7 @@ const SettingsPage = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs uppercase tracking-widest text-[#FF7A00] font-semibold">Configuration</span>
+            <span className="text-xs uppercase tracking-widest text-[#A020F0] font-semibold">Configuration</span>
             <span className="text-white/30">•</span>
             <span className="text-xs text-white/50">Site, GitHub &amp; Security</span>
           </div>
@@ -256,7 +256,7 @@ const SettingsPage = () => {
           type="button"
           onClick={() => saveDraft()}
           disabled={isSaving}
-          className="px-5 py-2.5 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm tracking-wider hover:bg-[#FF8A1F] transition-all flex items-center gap-2 shadow-orange-glow disabled:opacity-50"
+          className="px-5 py-2.5 rounded-xl bg-[#A020F0] text-white font-bebas text-sm tracking-wider hover:bg-[#B84DFF] transition-all flex items-center gap-2 shadow-orange-glow disabled:opacity-50"
         >
           <Save size={15} />
           <span>{isSaving ? 'SAVING...' : 'SAVE SETTINGS'}</span>
@@ -271,7 +271,7 @@ const SettingsPage = () => {
           <div className="glass-card p-6 sm:p-7 rounded-3xl border border-white/10 space-y-5">
             <div className="flex items-center justify-between border-b border-white/5 pb-3">
               <div className="flex items-center gap-2.5">
-                <Github size={20} className="text-[#FF7A00]" />
+                <Github size={20} className="text-[#A020F0]" />
                 <h3 className="font-bebas text-xl text-white tracking-wide">
                   GITHUB + VERCEL AUTOMATED PUBLISHING
                 </h3>
@@ -296,14 +296,14 @@ const SettingsPage = () => {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-[11px] uppercase tracking-widest text-white/60 font-semibold flex items-center gap-1.5">
-                    <Key size={12} className="text-[#FF7A00]" />
+                    <Key size={12} className="text-[#A020F0]" />
                     GitHub Personal Access Token (PAT)
                   </label>
                   <a
                     href="https://github.com/settings/tokens/new?scopes=repo&description=Portfolio+Admin+CMS"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[10px] text-[#FF7A00] hover:underline flex items-center gap-1"
+                    className="text-[10px] text-[#A020F0] hover:underline flex items-center gap-1"
                   >
                     <span>Generate token on GitHub</span>
                     <ExternalLink size={10} />
@@ -316,7 +316,7 @@ const SettingsPage = () => {
                     value={ghToken}
                     onChange={(e) => setGhToken(e.target.value)}
                     placeholder={githubStatus?.connected ? '•••••••••••••••••••••••• (Configured)' : 'ghp_xxxxxxxxxxxxxxxxxxxx'}
-                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#FF7A00] focus:outline-none font-mono transition-colors pr-20"
+                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#A020F0] focus:outline-none font-mono transition-colors pr-20"
                   />
                   <button
                     type="button"
@@ -341,7 +341,7 @@ const SettingsPage = () => {
                     value={ghOwner}
                     onChange={(e) => setGhOwner(e.target.value)}
                     placeholder="aravindremesh39-ctrl"
-                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-white text-xs font-mono focus:border-[#FF7A00] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-white text-xs font-mono focus:border-[#A020F0] focus:outline-none"
                   />
                 </div>
 
@@ -354,7 +354,7 @@ const SettingsPage = () => {
                     value={ghRepo}
                     onChange={(e) => setGhRepo(e.target.value)}
                     placeholder="portfolio"
-                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-white text-xs font-mono focus:border-[#FF7A00] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-white text-xs font-mono focus:border-[#A020F0] focus:outline-none"
                   />
                 </div>
 
@@ -367,7 +367,7 @@ const SettingsPage = () => {
                     value={ghBranch}
                     onChange={(e) => setGhBranch(e.target.value)}
                     placeholder="main"
-                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-white text-xs font-mono focus:border-[#FF7A00] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-white text-xs font-mono focus:border-[#A020F0] focus:outline-none"
                   />
                 </div>
               </div>
@@ -405,7 +405,7 @@ const SettingsPage = () => {
                   href="https://vercel.com/dashboard"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs text-[#FF7A00] hover:underline flex items-center gap-1"
+                  className="text-xs text-[#A020F0] hover:underline flex items-center gap-1"
                 >
                   <span>Open Vercel Project</span>
                   <ExternalLink size={12} />
@@ -439,7 +439,7 @@ const SettingsPage = () => {
                   value={settings.siteName || ''}
                   onChange={(e) => handleSettingsChange('siteName', e.target.value)}
                   placeholder="Aravind Ramesh Portfolio"
-                  className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#FF7A00] focus:outline-none"
+                  className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#A020F0] focus:outline-none"
                 />
               </div>
 
@@ -452,7 +452,7 @@ const SettingsPage = () => {
                   value={settings.siteUrl || ''}
                   onChange={(e) => handleSettingsChange('siteUrl', e.target.value)}
                   placeholder="https://aravindramesh.design"
-                  className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#FF7A00] focus:outline-none"
+                  className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#A020F0] focus:outline-none"
                 />
               </div>
             </div>
@@ -466,7 +466,7 @@ const SettingsPage = () => {
                 value={settings.adminEmail || ''}
                 onChange={(e) => handleSettingsChange('adminEmail', e.target.value)}
                 placeholder="aravindmr1347@gmail.com"
-                className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#FF7A00] focus:outline-none"
+                className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#A020F0] focus:outline-none"
               />
             </div>
           </div>
@@ -475,7 +475,7 @@ const SettingsPage = () => {
           <div className="glass-card p-6 sm:p-7 rounded-3xl border border-white/10 space-y-4">
             <div className="flex items-center justify-between border-b border-white/5 pb-3">
               <div className="flex items-center gap-2.5">
-                <Sparkles size={18} className="text-[#FF7A00]" />
+                <Sparkles size={18} className="text-[#A020F0]" />
                 <h3 className="font-bebas text-xl text-white tracking-wide">
                   AI PROJECT GENERATOR (GEMINI)
                 </h3>
@@ -505,7 +505,7 @@ const SettingsPage = () => {
                   href="https://aistudio.google.com/apikey"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[10px] text-[#FF7A00] hover:underline flex items-center gap-1"
+                  className="text-[10px] text-[#A020F0] hover:underline flex items-center gap-1"
                 >
                   <span>Get API Key</span>
                   <ExternalLink size={10} />
@@ -518,7 +518,7 @@ const SettingsPage = () => {
                   value={aiApiKey}
                   onChange={(e) => setAiApiKey(e.target.value)}
                   placeholder={aiConfigured ? '•••••••••••••••••••••••• (Configured)' : 'AIza...'}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs font-mono focus:border-[#FF7A00] focus:outline-none"
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs font-mono focus:border-[#A020F0] focus:outline-none"
                 />
                 <button
                   type="submit"
@@ -537,7 +537,7 @@ const SettingsPage = () => {
           {/* Security & Password */}
           <div className="glass-card p-6 sm:p-7 rounded-3xl border border-white/10 space-y-4">
             <div className="flex items-center gap-2 border-b border-white/5 pb-3">
-              <Shield size={18} className="text-[#FF7A00]" />
+              <Shield size={18} className="text-[#A020F0]" />
               <h3 className="font-bebas text-xl text-white tracking-wide">
                 ADMIN ACCESS &amp; CREDENTIALS
               </h3>
@@ -554,7 +554,7 @@ const SettingsPage = () => {
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Enter existing password"
                   required
-                  className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#FF7A00] focus:outline-none"
+                  className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#A020F0] focus:outline-none"
                 />
               </div>
 
@@ -569,7 +569,7 @@ const SettingsPage = () => {
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Min 6 characters"
                     required
-                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#FF7A00] focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#A020F0] focus:outline-none"
                   />
                 </div>
 
@@ -583,7 +583,7 @@ const SettingsPage = () => {
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-type new password"
                     required
-                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#FF7A00] focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs placeholder-white/30 focus:border-[#A020F0] focus:outline-none"
                   />
                 </div>
               </div>
@@ -629,18 +629,18 @@ const SettingsPage = () => {
               <button
                 type="button"
                 onClick={handleExportBackup}
-                className="w-full py-3 px-4 rounded-xl bg-white/5 border border-white/10 hover:border-[#FF7A00]/40 text-white text-xs font-medium flex items-center justify-between group transition-colors"
+                className="w-full py-3 px-4 rounded-xl bg-white/5 border border-white/10 hover:border-[#A020F0]/40 text-white text-xs font-medium flex items-center justify-between group transition-colors"
               >
                 <div className="flex items-center gap-2.5">
-                  <Download size={16} className="text-[#FF7A00]" />
+                  <Download size={16} className="text-[#A020F0]" />
                   <span>Export Backup (JSON)</span>
                 </div>
                 <span className="text-[10px] text-white/40 group-hover:text-white">Download</span>
               </button>
 
-              <label className="w-full py-3 px-4 rounded-xl bg-white/5 border border-white/10 hover:border-[#FF7A00]/40 text-white text-xs font-medium flex items-center justify-between group cursor-pointer transition-colors">
+              <label className="w-full py-3 px-4 rounded-xl bg-white/5 border border-white/10 hover:border-[#A020F0]/40 text-white text-xs font-medium flex items-center justify-between group cursor-pointer transition-colors">
                 <div className="flex items-center gap-2.5">
-                  <Upload size={16} className="text-[#FF7A00]" />
+                  <Upload size={16} className="text-[#A020F0]" />
                   <span>Import Backup (JSON)</span>
                 </div>
                 <span className="text-[10px] text-white/40 group-hover:text-white">Upload File</span>

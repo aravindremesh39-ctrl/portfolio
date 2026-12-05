@@ -147,7 +147,7 @@ const MediaLibraryPage = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs uppercase tracking-widest text-[#FF7A00] font-semibold">Media Center</span>
+            <span className="text-xs uppercase tracking-widest text-[#A020F0] font-semibold">Media Center</span>
             <span className="text-white/30">•</span>
             <span className="text-xs text-white/50">public/assets Library (Images &amp; Videos up to 65MB)</span>
           </div>
@@ -166,7 +166,7 @@ const MediaLibraryPage = () => {
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           </button>
 
-          <label className={`px-5 py-2.5 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm tracking-wider hover:bg-[#FF8A1F] transition-all flex items-center gap-2 shadow-orange-glow ${isUploading ? 'opacity-60 cursor-wait' : 'cursor-pointer'}`}>
+          <label className={`px-5 py-2.5 rounded-xl bg-[#A020F0] text-white font-bebas text-sm tracking-wider hover:bg-[#B84DFF] transition-all flex items-center gap-2 shadow-orange-glow ${isUploading ? 'opacity-60 cursor-wait' : 'cursor-pointer'}`}>
             <Upload size={16} />
             <span>{isUploading ? `UPLOADING ${uploadProgress}%` : 'UPLOAD IMAGE OR VIDEO'}</span>
             <input
@@ -183,16 +183,16 @@ const MediaLibraryPage = () => {
 
       {/* Upload Progress Banner */}
       {isUploading && (
-        <div className="glass-card p-4 rounded-2xl border border-[#FF7A00]/40 bg-[#FF7A00]/10 space-y-2">
+        <div className="glass-card p-4 rounded-2xl border border-[#A020F0]/40 bg-[#A020F0]/10 space-y-2">
           <div className="flex items-center justify-between text-xs">
             <span className="text-white font-medium truncate pr-4">
-              Uploading &amp; verifying: <strong className="text-[#FF7A00]">{uploadingFileName}</strong>
+              Uploading &amp; verifying: <strong className="text-[#A020F0]">{uploadingFileName}</strong>
             </span>
-            <span className="font-mono text-[#FF7A00] font-bold">{uploadProgress}%</span>
+            <span className="font-mono text-[#A020F0] font-bold">{uploadProgress}%</span>
           </div>
           <div className="w-full h-1.5 rounded-full bg-black/50 overflow-hidden">
             <div
-              className="h-full bg-[#FF7A00] transition-all duration-200"
+              className="h-full bg-[#A020F0] transition-all duration-200"
               style={{ width: `${uploadProgress}%` }}
             />
           </div>
@@ -208,7 +208,7 @@ const MediaLibraryPage = () => {
             placeholder="Search assets by file name..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
           />
         </div>
 
@@ -220,7 +220,7 @@ const MediaLibraryPage = () => {
               onClick={() => setFilterType(type)}
               className={`px-3 py-1.5 rounded-lg text-[10px] font-semibold uppercase tracking-wider transition-all ${
                 filterType === type
-                  ? 'bg-[#FF7A00] text-white shadow-sm'
+                  ? 'bg-[#A020F0] text-white shadow-sm'
                   : 'bg-white/5 border border-white/10 text-white/60 hover:text-white'
               }`}
             >
@@ -234,7 +234,7 @@ const MediaLibraryPage = () => {
       <div className="glass-card p-6 rounded-3xl border border-white/10 min-h-[400px]">
         {loading ? (
           <div className="flex items-center justify-center h-64 text-white/40 text-xs">
-            <span className="w-5 h-5 rounded-full border-2 border-[#FF7A00] border-t-transparent animate-spin mr-2" />
+            <span className="w-5 h-5 rounded-full border-2 border-[#A020F0] border-t-transparent animate-spin mr-2" />
             Loading asset directory...
           </div>
         ) : filteredMedia.length === 0 ? (
@@ -249,7 +249,7 @@ const MediaLibraryPage = () => {
               return (
                 <div
                   key={item.id}
-                  className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-[#FF7A00]/50 bg-black/40 aspect-square flex flex-col justify-end transition-all"
+                  className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-[#A020F0]/50 bg-black/40 aspect-square flex flex-col justify-end transition-all"
                 >
                   {/* Real Media Preview (Thumbnail frame for Video, Image for Photos) */}
                   {item.type === 'video' ? (
@@ -261,7 +261,7 @@ const MediaLibraryPage = () => {
                         preload="metadata"
                         className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 bg-black"
                       />
-                      <div className="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-full bg-[#FF7A00]/90 text-white text-[9px] font-bold uppercase tracking-wider flex items-center gap-1 shadow-md">
+                      <div className="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-full bg-[#A020F0]/90 text-white text-[9px] font-bold uppercase tracking-wider flex items-center gap-1 shadow-md">
                         <Video size={10} />
                         <span>VIDEO</span>
                       </div>
@@ -292,7 +292,7 @@ const MediaLibraryPage = () => {
                     <button
                       type="button"
                       onClick={() => copyPath(item.path, item.id)}
-                      className="p-2 rounded-xl bg-[#FF7A00]/20 hover:bg-[#FF7A00] text-white transition-colors"
+                      className="p-2 rounded-xl bg-[#A020F0]/20 hover:bg-[#A020F0] text-white transition-colors"
                       title="Copy Asset Path"
                     >
                       {copiedId === item.id ? <Check size={15} /> : <Copy size={15} />}
@@ -329,7 +329,7 @@ const MediaLibraryPage = () => {
         <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4">
           <div onClick={() => setPreviewItem(null)} className="fixed inset-0 bg-black/90 backdrop-blur-xl" />
 
-          <div className="relative max-w-3xl w-full bg-[#141414] border border-white/10 rounded-3xl p-6 shadow-2xl z-10 max-h-[90vh] flex flex-col">
+          <div className="relative max-w-3xl w-full bg-[#111111] border border-white/10 rounded-3xl p-6 shadow-2xl z-10 max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
               <div>
                 <h4 className="font-bebas text-xl text-white tracking-wide">

@@ -83,7 +83,7 @@ const AboutEditor = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs uppercase tracking-widest text-[#FF7A00] font-semibold">Content Editor</span>
+            <span className="text-xs uppercase tracking-widest text-[#A020F0] font-semibold">Content Editor</span>
             <span className="text-white/30">•</span>
             <span className="text-xs text-white/50">Story & Biography</span>
           </div>
@@ -110,7 +110,7 @@ const AboutEditor = () => {
             type="button"
             onClick={() => saveDraft()}
             disabled={isSaving}
-            className="px-5 py-2.5 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm tracking-wider hover:bg-[#FF8A1F] transition-all flex items-center gap-2 shadow-orange-glow disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl bg-[#A020F0] text-white font-bebas text-sm tracking-wider hover:bg-[#B84DFF] transition-all flex items-center gap-2 shadow-orange-glow disabled:opacity-50"
           >
             <Save size={15} />
             <span>{isSaving ? 'SAVING...' : 'SAVE CHANGES'}</span>
@@ -133,7 +133,7 @@ const AboutEditor = () => {
           <button
             type="button"
             onClick={addParagraph}
-            className="px-4 py-2 rounded-xl bg-[#FF7A00]/15 border border-[#FF7A00]/40 text-[#FF7A00] hover:bg-[#FF7A00] hover:text-white text-xs font-semibold flex items-center gap-2 transition-all shadow-sm"
+            className="px-4 py-2 rounded-xl bg-[#A020F0]/15 border border-[#A020F0]/40 text-[#A020F0] hover:bg-[#A020F0] hover:text-white text-xs font-semibold flex items-center gap-2 transition-all shadow-sm"
           >
             <Plus size={15} />
             <span>Add Paragraph</span>
@@ -147,7 +147,7 @@ const AboutEditor = () => {
               className="p-5 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-white/15 transition-all space-y-3"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-[#FF7A00] font-semibold">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-[#A020F0] font-semibold">
                   Paragraph #{index + 1}
                 </span>
 
@@ -186,7 +186,7 @@ const AboutEditor = () => {
                 value={paragraph}
                 onChange={(e) => handleParagraphChange(index, e.target.value)}
                 placeholder="Enter paragraph text..."
-                className="w-full px-4 py-3 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs sm:text-sm font-light leading-relaxed focus:outline-none focus:border-[#FF7A00] resize-none"
+                className="w-full px-4 py-3 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs sm:text-sm font-light leading-relaxed focus:outline-none focus:border-[#A020F0] resize-none"
               />
             </div>
           ))}

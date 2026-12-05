@@ -10,8 +10,8 @@ import { hexToRgbCommas, normalizeHex } from '../utils/themeUtils';
  */
 const CustomCursor = () => {
   const { data } = usePortfolio();
-  const primaryHex = normalizeHex(data?.design?.primaryColor, '#FF7A00');
-  const primaryCommas = hexToRgbCommas(primaryHex, '#FF7A00');
+  const primaryHex = normalizeHex(data?.design?.primaryColor, '#A020F0');
+  const primaryCommas = hexToRgbCommas(primaryHex, '#A020F0');
 
   const colorRef = useRef({ hex: primaryHex, commas: primaryCommas });
   useEffect(() => {

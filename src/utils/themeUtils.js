@@ -5,19 +5,19 @@
  */
 
 export const DEFAULT_DESIGN = {
-  primaryColor: '#FF7A00',
-  brightColor: '#FF8A1F',
-  darkColor: '#C95F00',
-  bgColor: '#0B0B0B',
-  cardBg: '#151515',
+  primaryColor: '#A020F0',
+  brightColor: '#B84DFF',
+  darkColor: '#7312B5',
+  bgColor: '#050505',
+  cardBg: '#111111',
   enableGalaxyAnimation: true,
   enableCustomCursor: true,
   enableGrainOverlay: true,
   starDensity: 'minimal',
-  themePreset: 'Signature Luxury Orange',
+  themePreset: 'Signature Luxury Purple',
 };
 
-export function normalizeHex(hex, fallback = '#FF7A00') {
+export function normalizeHex(hex, fallback = '#A020F0') {
   if (!hex || typeof hex !== 'string') return fallback;
   const clean = hex.trim();
   if (/^#[0-9A-Fa-f]{6}$/.test(clean)) return clean;
@@ -27,7 +27,7 @@ export function normalizeHex(hex, fallback = '#FF7A00') {
   return fallback;
 }
 
-export function hexToRgbObject(hex, fallback = '#FF7A00') {
+export function hexToRgbObject(hex, fallback = '#A020F0') {
   const validHex = normalizeHex(hex, fallback);
   const num = parseInt(validHex.slice(1), 16);
   return {
@@ -37,12 +37,12 @@ export function hexToRgbObject(hex, fallback = '#FF7A00') {
   };
 }
 
-export function hexToRgbString(hex, fallback = '#FF7A00') {
+export function hexToRgbString(hex, fallback = '#A020F0') {
   const { r, g, b } = hexToRgbObject(hex, fallback);
   return `${r} ${g} ${b}`;
 }
 
-export function hexToRgbCommas(hex, fallback = '#FF7A00') {
+export function hexToRgbCommas(hex, fallback = '#A020F0') {
   const { r, g, b } = hexToRgbObject(hex, fallback);
   return `${r}, ${g}, ${b}`;
 }
@@ -94,7 +94,7 @@ export function getThemeCssVars(design = {}) {
 
 /**
  * Apply theme CSS variables globally to documentElement (:root) and body.
- * On admin routes we preserve the crisp default dark luxury orange chrome so
+ * On admin routes we preserve the crisp default dark luxury purple chrome so
  * experimental portfolio theme edits never make admin controls illegible.
  */
 export function applyThemeToDocument(design, isAdminRoute = false) {

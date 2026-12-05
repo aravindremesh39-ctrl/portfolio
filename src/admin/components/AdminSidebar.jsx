@@ -67,7 +67,7 @@ const AdminSidebar = ({ isOpen, onClose }) => {
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-[#0E0E0E] border-r border-white/10 flex flex-col justify-between transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-[#0A0A0A] border-r border-white/10 flex flex-col justify-between transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -75,14 +75,14 @@ const AdminSidebar = ({ isOpen, onClose }) => {
         <div className="p-6 border-b border-white/5">
           <div className="flex items-center justify-between">
             <NavLink to="/admin" className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FF7A00] to-[#C95F00] flex items-center justify-center font-bebas text-xl text-white tracking-widest shadow-orange-glow shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#A020F0] to-[#7312B5] flex items-center justify-center font-bebas text-xl text-white tracking-widest shadow-orange-glow shrink-0">
                 AR
               </div>
               <div>
                 <h1 className="font-bebas text-xl text-white tracking-wider leading-none">
                   PORTFOLIO CMS
                 </h1>
-                <span className="text-[10px] text-[#FF7A00] uppercase tracking-widest font-semibold flex items-center gap-1.5 mt-0.5">
+                <span className="text-[10px] text-[#A020F0] uppercase tracking-widest font-semibold flex items-center gap-1.5 mt-0.5">
                   <ShieldCheck size={11} /> Admin Suite
                 </span>
               </div>
@@ -100,7 +100,7 @@ const AdminSidebar = ({ isOpen, onClose }) => {
             className={({ isActive }) =>
               `flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold tracking-wider uppercase transition-all ${
                 isActive
-                  ? 'bg-[#FF7A00] text-white shadow-orange-glow'
+                  ? 'bg-[#A020F0] text-white shadow-orange-glow'
                   : 'text-white/70 hover:text-white hover:bg-white/5'
               }`
             }
@@ -116,7 +116,7 @@ const AdminSidebar = ({ isOpen, onClose }) => {
               onClick={() => setContentOpen(!contentOpen)}
               className={`w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-xs font-semibold tracking-wider uppercase transition-all ${
                 location.pathname.startsWith('/admin/content')
-                  ? 'text-[#FF7A00] bg-[#FF7A00]/10 border border-[#FF7A00]/30'
+                  ? 'text-[#A020F0] bg-[#A020F0]/10 border border-[#A020F0]/30'
                   : 'text-white/70 hover:text-white hover:bg-white/5'
               }`}
             >
@@ -142,7 +142,7 @@ const AdminSidebar = ({ isOpen, onClose }) => {
                       className={({ isActive }) =>
                         `flex items-center gap-2.5 px-3 py-2 rounded-lg text-[11px] font-medium tracking-wide transition-all ${
                           isActive
-                            ? 'text-[#FF7A00] bg-[#FF7A00]/10 font-semibold'
+                            ? 'text-[#A020F0] bg-[#A020F0]/10 font-semibold'
                             : 'text-white/60 hover:text-white hover:bg-white/5'
                         }`
                       }
@@ -168,7 +168,7 @@ const AdminSidebar = ({ isOpen, onClose }) => {
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold tracking-wider uppercase transition-all ${
                       isActive
-                        ? 'bg-[#FF7A00] text-white shadow-orange-glow'
+                        ? 'bg-[#A020F0] text-white shadow-orange-glow'
                         : 'text-white/70 hover:text-white hover:bg-white/5'
                     }`
                   }
@@ -187,10 +187,10 @@ const AdminSidebar = ({ isOpen, onClose }) => {
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-[#FF7A00]/40 text-xs text-white/80 hover:text-white transition-all group"
+            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-[#A020F0]/40 text-xs text-white/80 hover:text-white transition-all group"
           >
             <span className="flex items-center gap-2 font-medium">
-              <Eye size={14} className="text-[#FF7A00]" />
+              <Eye size={14} className="text-[#A020F0]" />
               <span>Public Website</span>
             </span>
             <ExternalLink size={13} className="text-white/40 group-hover:text-white transition-colors" />

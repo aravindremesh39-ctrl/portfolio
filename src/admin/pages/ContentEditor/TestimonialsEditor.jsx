@@ -68,7 +68,7 @@ const TestimonialsEditor = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs uppercase tracking-widest text-[#FF7A00] font-semibold">Content Editor</span>
+            <span className="text-xs uppercase tracking-widest text-[#A020F0] font-semibold">Content Editor</span>
             <span className="text-white/30">•</span>
             <span className="text-xs text-white/50">Client Endorsements</span>
           </div>
@@ -96,7 +96,7 @@ const TestimonialsEditor = () => {
             onClick={() => setEditingTestimonial(emptyTestimonial())}
             className="px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white hover:bg-white/20 text-xs font-semibold flex items-center gap-2 transition-all shadow-sm"
           >
-            <Plus size={16} className="text-[#FF7A00]" />
+            <Plus size={16} className="text-[#A020F0]" />
             <span>Add Testimonial</span>
           </button>
 
@@ -104,7 +104,7 @@ const TestimonialsEditor = () => {
             type="button"
             onClick={() => saveDraft()}
             disabled={isSaving}
-            className="px-5 py-2.5 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm tracking-wider hover:bg-[#FF8A1F] transition-all flex items-center gap-2 shadow-orange-glow disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl bg-[#A020F0] text-white font-bebas text-sm tracking-wider hover:bg-[#B84DFF] transition-all flex items-center gap-2 shadow-orange-glow disabled:opacity-50"
           >
             <Save size={15} />
             <span>{isSaving ? 'SAVING...' : 'SAVE CHANGES'}</span>
@@ -120,9 +120,9 @@ const TestimonialsEditor = () => {
           >
             <div>
               <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-1 text-[#FF7A00]">
+                <div className="flex items-center gap-1 text-[#A020F0]">
                   {Array.from({ length: t.rating || 5 }).map((_, i) => (
-                    <Star key={i} size={15} fill="#FF7A00" />
+                    <Star key={i} size={15} fill="#A020F0" />
                   ))}
                 </div>
 
@@ -153,7 +153,7 @@ const TestimonialsEditor = () => {
               <img
                 src={t.avatar || '/assets/portrait.png'}
                 alt={t.name}
-                className="w-10 h-10 rounded-full object-cover border border-[#FF7A00]/40 shrink-0"
+                className="w-10 h-10 rounded-full object-cover border border-[#A020F0]/40 shrink-0"
               />
               <div className="min-w-0">
                 <h4 className="font-bebas text-lg text-white tracking-wide truncate">
@@ -172,7 +172,7 @@ const TestimonialsEditor = () => {
         <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4">
           <div onClick={() => setEditingTestimonial(null)} className="fixed inset-0 bg-black/85 backdrop-blur-md" />
 
-          <div className="relative w-full max-w-xl bg-[#141414] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 max-h-[90vh] overflow-y-auto">
+          <div className="relative w-full max-w-xl bg-[#111111] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 max-h-[90vh] overflow-y-auto">
             <h3 className="font-bebas text-2xl text-white tracking-wide mb-4 pb-3 border-b border-white/10">
               {editingTestimonial.name ? `EDIT: ${editingTestimonial.name}` : 'ADD TESTIMONIAL'}
             </h3>
@@ -188,7 +188,7 @@ const TestimonialsEditor = () => {
                     required
                     value={editingTestimonial.name}
                     onChange={(e) => setEditingTestimonial({ ...editingTestimonial, name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                    className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
                   />
                 </div>
 
@@ -200,7 +200,7 @@ const TestimonialsEditor = () => {
                     type="text"
                     value={editingTestimonial.designation}
                     onChange={(e) => setEditingTestimonial({ ...editingTestimonial, designation: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                    className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
                   />
                 </div>
               </div>
@@ -214,7 +214,7 @@ const TestimonialsEditor = () => {
                     type="text"
                     value={editingTestimonial.company}
                     onChange={(e) => setEditingTestimonial({ ...editingTestimonial, company: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                    className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
                   />
                 </div>
 
@@ -228,7 +228,7 @@ const TestimonialsEditor = () => {
                     max="5"
                     value={editingTestimonial.rating || 5}
                     onChange={(e) => setEditingTestimonial({ ...editingTestimonial, rating: parseInt(e.target.value, 10) || 5 })}
-                    className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                    className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
                   />
                 </div>
               </div>
@@ -242,7 +242,7 @@ const TestimonialsEditor = () => {
                   required
                   value={editingTestimonial.content}
                   onChange={(e) => setEditingTestimonial({ ...editingTestimonial, content: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00] resize-none"
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0] resize-none"
                 />
               </div>
 
@@ -255,12 +255,12 @@ const TestimonialsEditor = () => {
                     type="text"
                     value={editingTestimonial.avatar}
                     onChange={(e) => setEditingTestimonial({ ...editingTestimonial, avatar: e.target.value })}
-                    className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-[#FF7A00]"
+                    className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-[#A020F0]"
                   />
                   <button
                     type="button"
                     onClick={() => setMediaPickerOpen(true)}
-                    className="px-3 py-2 rounded-xl bg-[#FF7A00]/15 text-[#FF7A00] border border-[#FF7A00]/30 hover:bg-[#FF7A00] hover:text-white text-xs font-semibold shrink-0"
+                    className="px-3 py-2 rounded-xl bg-[#A020F0]/15 text-[#A020F0] border border-[#A020F0]/30 hover:bg-[#A020F0] hover:text-white text-xs font-semibold shrink-0"
                   >
                     Browse
                   </button>
@@ -277,7 +277,7 @@ const TestimonialsEditor = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm tracking-wider hover:bg-[#FF8A1F]"
+                  className="px-5 py-2 rounded-xl bg-[#A020F0] text-white font-bebas text-sm tracking-wider hover:bg-[#B84DFF]"
                 >
                   Save Testimonial
                 </button>

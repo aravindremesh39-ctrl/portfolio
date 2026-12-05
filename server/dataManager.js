@@ -123,16 +123,16 @@ const DEFAULT_EXTENSIONS = {
     contact: { visible: true, title: 'Contact', order: 9 }
   },
   design: {
-    primaryColor: '#FF7A00',
-    brightColor: '#FF8A1F',
-    darkColor: '#C95F00',
-    bgColor: '#0B0B0B',
-    cardBg: '#151515',
+    primaryColor: '#A020F0',
+    brightColor: '#B84DFF',
+    darkColor: '#7312B5',
+    bgColor: '#050505',
+    cardBg: '#111111',
     enableGalaxyAnimation: true,
     enableCustomCursor: true,
     enableGrainOverlay: true,
     starDensity: 'minimal',
-    themePreset: 'Signature Luxury Orange'
+    themePreset: 'Signature Luxury Purple'
   },
   seo: {
     title: 'Aravind Ramesh | UI/UX Designer & Graphic Artist',

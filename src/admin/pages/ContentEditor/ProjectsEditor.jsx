@@ -352,7 +352,7 @@ const ProjectsEditor = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs uppercase tracking-widest text-[#FF7A00] font-semibold">Content Editor</span>
+            <span className="text-xs uppercase tracking-widest text-[#A020F0] font-semibold">Content Editor</span>
             <span className="text-white/30">•</span>
             <span className="text-xs text-white/50">Selected Projects Gallery</span>
           </div>
@@ -380,7 +380,7 @@ const ProjectsEditor = () => {
             onClick={() => { setAiError(''); setEditingProject(emptyProject()); }}
             className="px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white hover:bg-white/20 text-xs font-semibold flex items-center gap-2 transition-all shadow-sm"
           >
-            <Plus size={16} className="text-[#FF7A00]" />
+            <Plus size={16} className="text-[#A020F0]" />
             <span>Create Project</span>
           </button>
 
@@ -388,7 +388,7 @@ const ProjectsEditor = () => {
             type="button"
             onClick={() => saveDraft()}
             disabled={isSaving}
-            className="px-5 py-2.5 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm tracking-wider hover:bg-[#FF8A1F] transition-all flex items-center gap-2 shadow-orange-glow disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl bg-[#A020F0] text-white font-bebas text-sm tracking-wider hover:bg-[#B84DFF] transition-all flex items-center gap-2 shadow-orange-glow disabled:opacity-50"
           >
             <Save size={15} />
             <span>{isSaving ? 'SAVING...' : 'SAVE CHANGES'}</span>
@@ -405,7 +405,7 @@ const ProjectsEditor = () => {
             placeholder="Search projects by title or description..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
           />
         </div>
 
@@ -418,7 +418,7 @@ const ProjectsEditor = () => {
               onClick={() => setFilterCategory(cat)}
               className={`px-3 py-1.5 rounded-lg text-[10px] font-semibold uppercase tracking-wider transition-all ${
                 filterCategory === cat
-                  ? 'bg-[#FF7A00] text-white shadow-sm'
+                  ? 'bg-[#A020F0] text-white shadow-sm'
                   : 'bg-white/5 border border-white/10 text-white/60 hover:text-white'
               }`}
             >
@@ -461,7 +461,7 @@ const ProjectsEditor = () => {
                           preload="metadata"
                           className="w-full h-full object-cover"
                         />
-                        <div className="absolute bottom-1 right-1 px-1 rounded bg-[#FF7A00]/90 text-[7px] font-bold text-white uppercase">
+                        <div className="absolute bottom-1 right-1 px-1 rounded bg-[#A020F0]/90 text-[7px] font-bold text-white uppercase">
                           VID
                         </div>
                       </>
@@ -476,7 +476,7 @@ const ProjectsEditor = () => {
 
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                      <span className="px-2 py-0.5 rounded-full bg-[#FF7A00]/15 border border-[#FF7A00]/30 text-[#FF7A00] text-[9px] font-semibold uppercase tracking-wider">
+                      <span className="px-2 py-0.5 rounded-full bg-[#A020F0]/15 border border-[#A020F0]/30 text-[#A020F0] text-[9px] font-semibold uppercase tracking-wider">
                         {project.category}
                       </span>
                       {isVid && (
@@ -538,7 +538,7 @@ const ProjectsEditor = () => {
                       setAiError('');
                       setEditingProject(JSON.parse(JSON.stringify(project)));
                     }}
-                    className="p-2 rounded-lg bg-[#FF7A00]/15 text-[#FF7A00] hover:bg-[#FF7A00] hover:text-white transition-colors"
+                    className="p-2 rounded-lg bg-[#A020F0]/15 text-[#A020F0] hover:bg-[#A020F0] hover:text-white transition-colors"
                     title="Edit Project"
                   >
                     <Edit size={15} />
@@ -575,12 +575,12 @@ const ProjectsEditor = () => {
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 15 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="relative w-full max-w-4xl bg-[#141414] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 max-h-[90vh] overflow-y-auto"
+            className="relative w-full max-w-4xl bg-[#111111] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 max-h-[90vh] overflow-y-auto"
           >
             {/* Modal Header + Generate with AI CTA */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10 mb-6">
               <div>
-                <span className="text-[10px] text-[#FF7A00] font-semibold uppercase tracking-widest block mb-0.5">
+                <span className="text-[10px] text-[#A020F0] font-semibold uppercase tracking-widest block mb-0.5">
                   Case Study &amp; Multi-Media Editor
                 </span>
                 <h3 className="font-bebas text-3xl text-white tracking-wide">
@@ -593,7 +593,7 @@ const ProjectsEditor = () => {
                   type="button"
                   onClick={handleGenerateWithAi}
                   disabled={isGeneratingAi}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#FF7A00] to-[#C95F00] text-white text-xs font-semibold flex items-center gap-2 shadow-orange-glow hover:opacity-95 transition-all disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#A020F0] to-[#7312B5] text-white text-xs font-semibold flex items-center gap-2 shadow-orange-glow hover:opacity-95 transition-all disabled:opacity-50"
                 >
                   {isGeneratingAi ? (
                     <>
@@ -625,7 +625,7 @@ const ProjectsEditor = () => {
                   <Link
                     to="/admin/settings"
                     onClick={() => setEditingProject(null)}
-                    className="text-[#FF7A00] underline font-semibold shrink-0"
+                    className="text-[#A020F0] underline font-semibold shrink-0"
                   >
                     Configure Gemini Key in Settings →
                   </Link>
@@ -647,7 +647,7 @@ const ProjectsEditor = () => {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <label className={`px-3.5 py-2 rounded-xl bg-[#FF7A00] text-white hover:bg-[#FF8A1F] text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-orange-glow ${isUploadingMedia ? 'opacity-60 cursor-wait' : 'cursor-pointer'}`}>
+                    <label className={`px-3.5 py-2 rounded-xl bg-[#A020F0] text-white hover:bg-[#B84DFF] text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-orange-glow ${isUploadingMedia ? 'opacity-60 cursor-wait' : 'cursor-pointer'}`}>
                       <Upload size={14} />
                       <span>{isUploadingMedia ? `Uploading ${uploadProgress}%` : 'Upload Multiple Images'}</span>
                       <input
@@ -665,7 +665,7 @@ const ProjectsEditor = () => {
                       onClick={() => setMediaPickerTarget('gallery')}
                       className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
                     >
-                      <Image size={14} className="text-[#FF7A00]" />
+                      <Image size={14} className="text-[#A020F0]" />
                       <span>Add from Library</span>
                     </button>
                   </div>
@@ -673,7 +673,7 @@ const ProjectsEditor = () => {
 
                 {/* Main Cover Preview & Manual URL */}
                 <div className="flex flex-col sm:flex-row gap-4 items-start pt-2 border-t border-white/5">
-                  <div className="w-full sm:w-52 aspect-video rounded-xl overflow-hidden bg-black/60 border-2 border-[#FF7A00]/60 shrink-0 relative flex items-center justify-center">
+                  <div className="w-full sm:w-52 aspect-video rounded-xl overflow-hidden bg-black/60 border-2 border-[#A020F0]/60 shrink-0 relative flex items-center justify-center">
                     {editCoverUrl ? (
                       editIsVideo ? (
                         <video
@@ -694,7 +694,7 @@ const ProjectsEditor = () => {
                     ) : (
                       <span className="text-[10px] text-white/30">No cover selected</span>
                     )}
-                    <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-[#FF7A00] text-white text-[9px] font-bold uppercase tracking-wider flex items-center gap-1 shadow">
+                    <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-[#A020F0] text-white text-[9px] font-bold uppercase tracking-wider flex items-center gap-1 shadow">
                       <Star size={9} fill="currentColor" /> Main Cover
                     </span>
                   </div>
@@ -710,12 +710,12 @@ const ProjectsEditor = () => {
                         value={editCoverUrl}
                         onChange={(e) => handleCoverUrlChange(e.target.value)}
                         placeholder="/assets/image.jpg or /assets/video.mp4"
-                        className="flex-1 px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-[#FF7A00]"
+                        className="flex-1 px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-[#A020F0]"
                       />
                       <button
                         type="button"
                         onClick={() => setMediaPickerTarget('cover')}
-                        className="px-3.5 py-2.5 rounded-xl bg-[#FF7A00]/15 text-[#FF7A00] border border-[#FF7A00]/30 hover:bg-[#FF7A00] hover:text-white text-xs font-semibold transition-colors shrink-0"
+                        className="px-3.5 py-2.5 rounded-xl bg-[#A020F0]/15 text-[#A020F0] border border-[#A020F0]/30 hover:bg-[#A020F0] hover:text-white text-xs font-semibold transition-colors shrink-0"
                       >
                         Change Cover
                       </button>
@@ -747,7 +747,7 @@ const ProjectsEditor = () => {
                                 <button
                                   type="button"
                                   onClick={() => handleSetAsCover(gIdx)}
-                                  className="px-2 py-1 rounded-lg bg-[#FF7A00] text-white text-[9px] font-semibold flex items-center gap-1 hover:bg-[#FF8A1F]"
+                                  className="px-2 py-1 rounded-lg bg-[#A020F0] text-white text-[9px] font-semibold flex items-center gap-1 hover:bg-[#B84DFF]"
                                   title="Make this the Main Cover Image"
                                 >
                                   <Star size={9} /> Set Cover
@@ -807,7 +807,7 @@ const ProjectsEditor = () => {
                     required
                     value={editingProject.title}
                     onChange={(e) => setEditingProject({ ...editingProject, title: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
                   />
                 </div>
 
@@ -818,7 +818,7 @@ const ProjectsEditor = () => {
                   <select
                     value={editingProject.category}
                     onChange={(e) => setEditingProject({ ...editingProject, category: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#1A1A1A] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#1A1A1A] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -839,7 +839,7 @@ const ProjectsEditor = () => {
                     required
                     value={editingProject.slug}
                     onChange={(e) => setEditingProject({ ...editingProject, slug: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-[#FF7A00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-[#A020F0]"
                   />
                 </div>
 
@@ -850,7 +850,7 @@ const ProjectsEditor = () => {
                   <select
                     value={editIsVideo ? 'video' : 'image'}
                     onChange={(e) => setEditingProject({ ...editingProject, type: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#1A1A1A] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#1A1A1A] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
                   >
                     <option value="image">Image</option>
                     <option value="video">Video</option>
@@ -865,7 +865,7 @@ const ProjectsEditor = () => {
                     type="text"
                     value={editingProject.year || '2026'}
                     onChange={(e) => setEditingProject({ ...editingProject, year: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
                   />
                 </div>
               </div>
@@ -879,7 +879,7 @@ const ProjectsEditor = () => {
                   required
                   value={editingProject.description || ''}
                   onChange={(e) => setEditingProject({ ...editingProject, description: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00] resize-none"
+                  className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0] resize-none"
                 />
               </div>
 
@@ -891,7 +891,7 @@ const ProjectsEditor = () => {
                   rows={4}
                   value={editingProject.overview || ''}
                   onChange={(e) => setEditingProject({ ...editingProject, overview: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00] resize-none"
+                  className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0] resize-none"
                 />
               </div>
 
@@ -908,7 +908,7 @@ const ProjectsEditor = () => {
                     tech: e.target.value.split(',').map((s) => s.trim()).filter(Boolean)
                   })}
                   placeholder="Adobe Photoshop, Figma, Blender, Adobe Illustrator"
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                  className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
                 />
               </div>
 
@@ -922,7 +922,7 @@ const ProjectsEditor = () => {
                     value={editingProject.liveUrl || ''}
                     onChange={(e) => setEditingProject({ ...editingProject, liveUrl: e.target.value })}
                     placeholder="https://..."
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
                   />
                 </div>
 
@@ -935,7 +935,7 @@ const ProjectsEditor = () => {
                     value={editingProject.behance_url || ''}
                     onChange={(e) => setEditingProject({ ...editingProject, behance_url: e.target.value })}
                     placeholder="https://behance.net/gallery/..."
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FF7A00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#A020F0]"
                   />
                 </div>
               </div>
@@ -950,7 +950,7 @@ const ProjectsEditor = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-[#FF7A00] text-white font-bebas text-base tracking-wider hover:bg-[#FF8A1F] shadow-orange-glow"
+                  className="px-6 py-2.5 rounded-xl bg-[#A020F0] text-white font-bebas text-base tracking-wider hover:bg-[#B84DFF] shadow-orange-glow"
                 >
                   Save Project to Draft
                 </button>

@@ -36,7 +36,7 @@ const LivePreviewPage = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs uppercase tracking-widest text-[#FF7A00] font-semibold">Live Sandbox</span>
+            <span className="text-xs uppercase tracking-widest text-[#A020F0] font-semibold">Live Sandbox</span>
             <span className="text-white/30">•</span>
             <span className="text-xs text-white/50">Draft Viewport Simulation</span>
           </div>
@@ -57,7 +57,7 @@ const LivePreviewPage = () => {
                 onClick={() => setDevice(d.id)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold tracking-wider transition-all ${
                   isSelected
-                    ? 'bg-[#FF7A00] text-white shadow-orange-glow'
+                    ? 'bg-[#A020F0] text-white shadow-orange-glow'
                     : 'text-white/60 hover:text-white hover:bg-white/5'
                 }`}
                 title={d.res}
@@ -73,7 +73,7 @@ const LivePreviewPage = () => {
           <button
             type="button"
             onClick={handleRefresh}
-            className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-white hover:text-[#FF7A00] transition-colors"
+            className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-white hover:text-[#A020F0] transition-colors"
             title="Reload Preview Frame"
           >
             <RefreshCw size={16} />
@@ -101,7 +101,7 @@ const LivePreviewPage = () => {
 
         <div
           style={{ width: activeDevice.width, maxWidth: '100%' }}
-          className="relative transition-all duration-300 rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-[#0B0B0B]"
+          className="relative transition-all duration-300 rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-[#050505]"
         >
           {/* Mock Browser Header Bar */}
           <div className="h-8 bg-[#181818] border-b border-white/10 px-3 flex items-center justify-between text-[11px] text-white/40">
@@ -113,14 +113,14 @@ const LivePreviewPage = () => {
             <span className="font-mono text-[10px] truncate max-w-xs">
               {typeof window !== 'undefined' ? `${window.location.origin}/?preview=true` : '/?preview=true'} (Active Draft)
             </span>
-            <span className="text-[10px] text-[#FF7A00] font-semibold">PREVIEW MODE</span>
+            <span className="text-[10px] text-[#A020F0] font-semibold">PREVIEW MODE</span>
           </div>
 
           <iframe
             key={key}
             src="/?preview=true"
             title="Portfolio Website Live Preview"
-            className="w-full h-[78vh] border-0 bg-[#0B0B0B]"
+            className="w-full h-[78vh] border-0 bg-[#050505]"
           />
         </div>
       </div>

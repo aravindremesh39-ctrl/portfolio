@@ -81,7 +81,7 @@ const SectionManagementPage = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs uppercase tracking-widest text-[#FF7A00] font-semibold">Page Architecture</span>
+            <span className="text-xs uppercase tracking-widest text-[#A020F0] font-semibold">Page Architecture</span>
             <span className="text-white/30">•</span>
             <span className="text-xs text-white/50">Section Controls</span>
           </div>
@@ -94,7 +94,7 @@ const SectionManagementPage = () => {
           type="button"
           onClick={() => saveDraft()}
           disabled={isSaving}
-          className="px-5 py-2.5 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm tracking-wider hover:bg-[#FF8A1F] transition-all flex items-center gap-2 shadow-orange-glow disabled:opacity-50"
+          className="px-5 py-2.5 rounded-xl bg-[#A020F0] text-white font-bebas text-sm tracking-wider hover:bg-[#B84DFF] transition-all flex items-center gap-2 shadow-orange-glow disabled:opacity-50"
         >
           <Save size={15} />
           <span>{isSaving ? 'SAVING...' : 'SAVE CHANGES'}</span>
@@ -181,7 +181,7 @@ const SectionManagementPage = () => {
                       value={secData.title || meta.name}
                       onChange={(e) => handleTitleChange(meta.key, e.target.value)}
                       placeholder="Custom Section Title"
-                      className="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs w-36 sm:w-40 focus:outline-none focus:border-[#FF7A00]"
+                      className="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs w-36 sm:w-40 focus:outline-none focus:border-[#A020F0]"
                     />
                   </div>
 
@@ -190,7 +190,7 @@ const SectionManagementPage = () => {
                     onClick={() => handleToggle(meta.key)}
                     className={`px-3.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
                       isVisible
-                        ? 'bg-[#FF7A00]/15 text-[#FF7A00] border-[#FF7A00]/30 hover:bg-[#FF7A00] hover:text-white'
+                        ? 'bg-[#A020F0]/15 text-[#A020F0] border-[#A020F0]/30 hover:bg-[#A020F0] hover:text-white'
                         : 'bg-white/5 text-white/40 border-white/10 hover:text-white'
                     }`}
                   >

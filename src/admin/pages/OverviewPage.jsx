@@ -44,7 +44,7 @@ const OverviewPage = () => {
       subtitle: `${projects.filter(p => p.category).length} categorized`,
       icon: FolderGit2,
       color: 'from-orange-500/20 to-orange-700/10',
-      textColor: 'text-[#FF7A00]',
+      textColor: 'text-[#A020F0]',
       link: '/admin/content/projects'
     },
     {
@@ -109,7 +109,7 @@ const OverviewPage = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/10">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs uppercase tracking-widest text-[#FF7A00] font-semibold">Executive Dashboard</span>
+            <span className="text-xs uppercase tracking-widest text-[#A020F0] font-semibold">Executive Dashboard</span>
             <span className="text-white/30">•</span>
             <span className="text-xs text-white/50">CMS v2.5.0</span>
           </div>
@@ -127,7 +127,7 @@ const OverviewPage = () => {
             to="/admin/preview"
             className="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-white text-xs font-semibold flex items-center gap-2 transition-colors"
           >
-            <Eye size={15} className="text-[#FF7A00]" />
+            <Eye size={15} className="text-[#A020F0]" />
             <span>Interactive Preview</span>
           </Link>
           <a
@@ -147,9 +147,9 @@ const OverviewPage = () => {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="p-4 rounded-2xl bg-[#FF7A00]/10 border border-[#FF7A00]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+          className="p-4 rounded-2xl bg-[#A020F0]/10 border border-[#A020F0]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
         >
-          <div className="flex items-center gap-2.5 text-[#FF7A00]">
+          <div className="flex items-center gap-2.5 text-[#A020F0]">
             <AlertCircle size={18} className="shrink-0 animate-pulse" />
             <span className="font-medium text-white/90">
               You have <strong>unpublished draft changes</strong> pending. Your live public site is currently displaying the previous version.
@@ -158,7 +158,7 @@ const OverviewPage = () => {
           <button
             onClick={() => setPublishModalOpen(true)}
             disabled={isPublishing}
-            className="px-4 py-2 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm tracking-wider shrink-0 self-start sm:self-auto hover:bg-[#FF8A1F] transition-all shadow-orange-glow flex items-center gap-1.5"
+            className="px-4 py-2 rounded-xl bg-[#A020F0] text-white font-bebas text-sm tracking-wider shrink-0 self-start sm:self-auto hover:bg-[#B84DFF] transition-all shadow-orange-glow flex items-center gap-1.5"
           >
             <Send size={13} />
             <span>PUBLISH LIVE NOW</span>
@@ -174,13 +174,13 @@ const OverviewPage = () => {
             <Link
               key={stat.title}
               to={stat.link}
-              className="glass-card p-6 rounded-3xl border border-white/10 hover:border-[#FF7A00]/40 transition-all flex flex-col justify-between group"
+              className="glass-card p-6 rounded-3xl border border-white/10 hover:border-[#A020F0]/40 transition-all flex flex-col justify-between group"
             >
               <div className="flex items-center justify-between mb-4">
                 <span className="text-[10px] uppercase tracking-widest text-white/50 font-semibold font-mono">
                   {stat.title}
                 </span>
-                <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white/70 group-hover:text-[#FF7A00] group-hover:border-[#FF7A00]/40 transition-colors">
+                <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white/70 group-hover:text-[#A020F0] group-hover:border-[#A020F0]/40 transition-colors">
                   <Icon size={18} />
                 </div>
               </div>
@@ -216,17 +216,17 @@ const OverviewPage = () => {
                 <Link
                   key={act.title}
                   to={act.link}
-                  className="glass-card p-5 rounded-3xl border border-white/10 hover:border-[#FF7A00]/40 transition-all flex flex-col justify-between group"
+                  className="glass-card p-5 rounded-3xl border border-white/10 hover:border-[#A020F0]/40 transition-all flex flex-col justify-between group"
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white/70 group-hover:text-[#FF7A00] group-hover:border-[#FF7A00]/40 transition-colors">
+                    <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white/70 group-hover:text-[#A020F0] group-hover:border-[#A020F0]/40 transition-colors">
                       <Icon size={18} />
                     </div>
-                    <ArrowRight size={14} className="text-white/30 group-hover:text-[#FF7A00] group-hover:translate-x-1 transition-all" />
+                    <ArrowRight size={14} className="text-white/30 group-hover:text-[#A020F0] group-hover:translate-x-1 transition-all" />
                   </div>
 
                   <div>
-                    <h4 className="font-bebas text-xl text-white tracking-wide leading-tight group-hover:text-[#FF7A00] transition-colors">
+                    <h4 className="font-bebas text-xl text-white tracking-wide leading-tight group-hover:text-[#A020F0] transition-colors">
                       {act.title}
                     </h4>
                     <p className="text-[11px] text-white/50 leading-relaxed font-light mt-0.5">
@@ -249,7 +249,7 @@ const OverviewPage = () => {
             {/* GitHub Connection */}
             <div className="flex items-center justify-between pb-3 border-b border-white/5">
               <span className="text-xs text-white/60 flex items-center gap-1.5">
-                <Github size={13} className="text-[#FF7A00]" /> GitHub Repository
+                <Github size={13} className="text-[#A020F0]" /> GitHub Repository
               </span>
               <span className="text-xs font-mono font-semibold text-white/80">
                 {githubStatus?.repo?.fullName || 'aravindremesh39-ctrl/portfolio'}
@@ -266,7 +266,7 @@ const OverviewPage = () => {
 
             <div className="flex items-center justify-between pb-3 border-b border-white/5">
               <span className="text-xs text-white/60">Current Theme</span>
-              <span className="text-xs font-semibold text-[#FF7A00]">
+              <span className="text-xs font-semibold text-[#A020F0]">
                 {data?.design?.themePreset || 'Signature Luxury Orange'}
               </span>
             </div>
@@ -291,7 +291,7 @@ const OverviewPage = () => {
                 href="/"
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs text-[#FF7A00] hover:underline flex items-center gap-1 font-mono"
+                className="text-xs text-[#A020F0] hover:underline flex items-center gap-1 font-mono"
               >
                 <span>/</span>
                 <ExternalLink size={12} />

@@ -60,13 +60,13 @@ const AdminTopbar = ({ onToggleSidebar }) => {
 
   return (
     <>
-      <header className="sticky top-0 z-30 h-20 bg-[#0E0E0E]/90 backdrop-blur-xl border-b border-white/10 px-4 sm:px-8 flex items-center justify-between">
+      <header className="sticky top-0 z-30 h-20 bg-[#0A0A0A]/90 backdrop-blur-xl border-b border-white/10 px-4 sm:px-8 flex items-center justify-between">
         {/* Left: Mobile Toggle & Page Info */}
         <div className="flex items-center gap-4">
           <button
             onClick={onToggleSidebar}
             aria-label="Toggle Navigation"
-            className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-white hover:text-[#FF7A00] lg:hidden transition-colors"
+            className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-white hover:text-[#A020F0] lg:hidden transition-colors"
           >
             <Menu size={20} />
           </button>
@@ -81,11 +81,11 @@ const AdminTopbar = ({ onToggleSidebar }) => {
               <div
                 className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider ${
                   hasUnpublished
-                    ? 'bg-[#FF7A00]/15 text-[#FF7A00] border border-[#FF7A00]/30 animate-pulse'
+                    ? 'bg-[#A020F0]/15 text-[#A020F0] border border-[#A020F0]/30 animate-pulse'
                     : 'bg-green-500/15 text-green-400 border border-green-500/30'
                 }`}
               >
-                <span className={`w-1.5 h-1.5 rounded-full ${hasUnpublished ? 'bg-[#FF7A00]' : 'bg-green-400'}`} />
+                <span className={`w-1.5 h-1.5 rounded-full ${hasUnpublished ? 'bg-[#A020F0]' : 'bg-green-400'}`} />
                 <span>{hasUnpublished ? 'Draft Changes Pending' : 'Live & In Sync'}</span>
               </div>
             </div>
@@ -121,7 +121,7 @@ const AdminTopbar = ({ onToggleSidebar }) => {
             to="/admin/preview"
             className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-white/80 hover:text-white hover:bg-white/10 text-xs font-semibold transition-all"
           >
-            <Eye size={14} className="text-[#FF7A00]" />
+            <Eye size={14} className="text-[#A020F0]" />
             <span>Preview</span>
           </Link>
 
@@ -131,7 +131,7 @@ const AdminTopbar = ({ onToggleSidebar }) => {
             disabled={isSaving}
             className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-white/10 border border-white/15 hover:bg-white/15 text-white text-xs font-semibold tracking-wider transition-all disabled:opacity-50"
           >
-            <Save size={15} className={isSaving ? 'animate-spin' : 'text-[#FF7A00]'} />
+            <Save size={15} className={isSaving ? 'animate-spin' : 'text-[#A020F0]'} />
             <span className="hidden sm:inline">{isSaving ? 'Saving...' : 'Save Draft'}</span>
           </button>
 
@@ -139,7 +139,7 @@ const AdminTopbar = ({ onToggleSidebar }) => {
           <button
             onClick={() => setPublishModalOpen(true)}
             disabled={isPublishing}
-            className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm sm:text-base tracking-widest hover:bg-[#FF8A1F] transition-all shadow-orange-glow disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl bg-[#A020F0] text-white font-bebas text-sm sm:text-base tracking-widest hover:bg-[#B84DFF] transition-all shadow-orange-glow disabled:opacity-50"
           >
             <Send size={15} className={isPublishing ? 'animate-bounce' : ''} />
             <span>{isPublishing ? 'PUBLISHING...' : 'PUBLISH LIVE'}</span>

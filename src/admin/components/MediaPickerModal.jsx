@@ -91,12 +91,12 @@ const MediaPickerModal = ({ isOpen, onClose, onSelect, title = 'Select Media Ass
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          className="relative w-full max-w-4xl bg-[#141414] border border-white/10 rounded-3xl p-6 shadow-2xl flex flex-col max-h-[85vh] z-10"
+          className="relative w-full max-w-4xl bg-[#111111] border border-white/10 rounded-3xl p-6 shadow-2xl flex flex-col max-h-[85vh] z-10"
         >
           {/* Header */}
           <div className="flex items-center justify-between pb-4 border-b border-white/10">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#FF7A00]/15 text-[#FF7A00] flex items-center justify-center border border-[#FF7A00]/30 shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-[#A020F0]/15 text-[#A020F0] flex items-center justify-center border border-[#A020F0]/30 shrink-0">
                 <Image size={20} />
               </div>
               <div>
@@ -126,7 +126,7 @@ const MediaPickerModal = ({ isOpen, onClose, onSelect, title = 'Select Media Ass
                 placeholder="Search media by filename..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/30 text-xs focus:outline-none focus:border-[#FF7A00]"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/30 text-xs focus:outline-none focus:border-[#A020F0]"
               />
             </div>
 
@@ -138,7 +138,7 @@ const MediaPickerModal = ({ isOpen, onClose, onSelect, title = 'Select Media Ass
                   onClick={() => setFilterType(t)}
                   className={`px-3 py-2 rounded-xl text-[10px] font-semibold uppercase tracking-wider transition-all ${
                     filterType === t
-                      ? 'bg-[#FF7A00] text-white'
+                      ? 'bg-[#A020F0] text-white'
                       : 'bg-white/5 border border-white/10 text-white/60 hover:text-white'
                   }`}
                 >
@@ -147,7 +147,7 @@ const MediaPickerModal = ({ isOpen, onClose, onSelect, title = 'Select Media Ass
               ))}
             </div>
 
-            <label className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FF7A00]/15 border border-[#FF7A00]/40 text-[#FF7A00] hover:bg-[#FF7A00] hover:text-white text-xs font-semibold transition-colors shadow-sm shrink-0 ${isUploading ? 'opacity-60 cursor-wait' : 'cursor-pointer'}`}>
+            <label className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#A020F0]/15 border border-[#A020F0]/40 text-[#A020F0] hover:bg-[#A020F0] hover:text-white text-xs font-semibold transition-colors shadow-sm shrink-0 ${isUploading ? 'opacity-60 cursor-wait' : 'cursor-pointer'}`}>
               <Upload size={15} />
               <span>{isUploading ? `Uploading ${uploadProgress}%` : 'Upload Asset'}</span>
               <input
@@ -170,7 +170,7 @@ const MediaPickerModal = ({ isOpen, onClose, onSelect, title = 'Select Media Ass
           <div className="flex-1 overflow-y-auto pr-1 min-h-[280px]">
             {loading ? (
               <div className="flex items-center justify-center h-52 text-white/40 text-xs">
-                <span className="w-5 h-5 rounded-full border-2 border-[#FF7A00] border-t-transparent animate-spin mr-2" />
+                <span className="w-5 h-5 rounded-full border-2 border-[#A020F0] border-t-transparent animate-spin mr-2" />
                 Loading media library...
               </div>
             ) : filteredMedia.length === 0 ? (
@@ -193,7 +193,7 @@ const MediaPickerModal = ({ isOpen, onClose, onSelect, title = 'Select Media Ass
                       }}
                       className={`group relative rounded-2xl overflow-hidden border cursor-pointer transition-all aspect-square flex flex-col justify-end bg-black/40 ${
                         isSelected
-                          ? 'border-[#FF7A00] ring-2 ring-[#FF7A00]/40 scale-[0.98]'
+                          ? 'border-[#A020F0] ring-2 ring-[#A020F0]/40 scale-[0.98]'
                           : 'border-white/10 hover:border-white/30'
                       }`}
                     >
@@ -206,7 +206,7 @@ const MediaPickerModal = ({ isOpen, onClose, onSelect, title = 'Select Media Ass
                             preload="metadata"
                             className="absolute inset-0 w-full h-full object-cover bg-black"
                           />
-                          <div className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-[#FF7A00]/90 text-white text-[8px] font-bold uppercase tracking-wider flex items-center gap-1">
+                          <div className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-[#A020F0]/90 text-white text-[8px] font-bold uppercase tracking-wider flex items-center gap-1">
                             <Video size={9} />
                             <span>VID</span>
                           </div>
@@ -232,7 +232,7 @@ const MediaPickerModal = ({ isOpen, onClose, onSelect, title = 'Select Media Ass
                       </div>
 
                       {isSelected && (
-                        <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-[#FF7A00] text-white flex items-center justify-center shadow-md z-20">
+                        <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-[#A020F0] text-white flex items-center justify-center shadow-md z-20">
                           <Check size={14} />
                         </div>
                       )}
@@ -277,7 +277,7 @@ const MediaPickerModal = ({ isOpen, onClose, onSelect, title = 'Select Media Ass
                     onClose();
                   }
                 }}
-                className="px-5 py-2.5 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm tracking-wider hover:bg-[#FF8A1F] transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-orange-glow"
+                className="px-5 py-2.5 rounded-xl bg-[#A020F0] text-white font-bebas text-sm tracking-wider hover:bg-[#B84DFF] transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-orange-glow"
               >
                 Choose Asset
               </button>

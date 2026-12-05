@@ -22,13 +22,13 @@ const ToastNotification = () => {
           transition={{ duration: 0.25, ease: 'easeOut' }}
           className={`pointer-events-auto flex items-center gap-3 px-5 py-3.5 rounded-2xl border shadow-2xl backdrop-blur-xl ${
             isSuccess
-              ? 'bg-[#151515]/95 border-[#FF7A00]/40 text-white'
+              ? 'bg-[#111111]/95 border-[#A020F0]/40 text-white'
               : isError
               ? 'bg-[#1c0f10]/95 border-red-500/40 text-white'
-              : 'bg-[#151515]/95 border-white/20 text-white'
+              : 'bg-[#111111]/95 border-white/20 text-white'
           }`}
         >
-          {isSuccess && <CheckCircle2 size={18} className="text-[#FF7A00] shrink-0" />}
+          {isSuccess && <CheckCircle2 size={18} className="text-[#A020F0] shrink-0" />}
           {isError && <AlertCircle size={18} className="text-red-400 shrink-0" />}
           {!isSuccess && !isError && <Info size={18} className="text-blue-400 shrink-0" />}
 

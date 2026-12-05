@@ -37,22 +37,22 @@ const LoginPage = () => {
   const isLocalDev = import.meta.env.DEV;
 
   return (
-    <div className="min-h-screen bg-[#0B0B0B] text-white flex flex-col justify-between p-6 relative overflow-hidden font-poppins selection:bg-[#FF7A00] selection:text-white">
+    <div className="min-h-screen bg-[#050505] text-white flex flex-col justify-between p-6 relative overflow-hidden font-poppins selection:bg-[#A020F0] selection:text-white">
       {/* Background Radial Glow */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#FF7A00]/10 rounded-full blur-[160px] pointer-events-none" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#A020F0]/10 rounded-full blur-[160px] pointer-events-none" />
 
       {/* Top Header */}
       <div className="max-w-7xl w-full mx-auto flex items-center justify-between z-10">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-white/60 hover:text-[#FF7A00] transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-white/60 hover:text-[#A020F0] transition-colors"
         >
           <ArrowLeft size={16} />
           <span>Back to Portfolio</span>
         </Link>
 
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-mono uppercase tracking-widest text-white/50">
-          <ShieldCheck size={12} className="text-[#FF7A00]" />
+          <ShieldCheck size={12} className="text-[#A020F0]" />
           <span>Secure Admin Portal</span>
         </div>
       </div>
@@ -67,7 +67,7 @@ const LoginPage = () => {
         >
           {/* Brand Logo & Header */}
           <div className="flex flex-col items-center text-center mb-8">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#FF7A00] to-[#C95F00] flex items-center justify-center font-bebas text-3xl text-white tracking-widest shadow-orange-glow mb-4">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#A020F0] to-[#7312B5] flex items-center justify-center font-bebas text-3xl text-white tracking-widest shadow-orange-glow mb-4">
               AR
             </div>
             <h1 className="font-bebas text-4xl text-white tracking-wide">
@@ -79,8 +79,8 @@ const LoginPage = () => {
           </div>
 
           {isLocalDev && (
-            <div className="mb-6 p-3.5 rounded-2xl bg-[#FF7A00]/10 border border-[#FF7A00]/30 text-left">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-[#FF7A00] uppercase tracking-wider mb-1">
+            <div className="mb-6 p-3.5 rounded-2xl bg-[#A020F0]/10 border border-[#A020F0]/30 text-left">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-[#A020F0] uppercase tracking-wider mb-1">
                 <span>Local Development Mode</span>
                 <span>🔐</span>
               </div>
@@ -116,7 +116,7 @@ const LoginPage = () => {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Enter username"
-                  className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white/[0.04] border border-white/10 text-white placeholder-white/20 focus:outline-none focus:border-[#FF7A00] focus:ring-1 focus:ring-[#FF7A00] text-sm transition-all"
+                  className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white/[0.04] border border-white/10 text-white placeholder-white/20 focus:outline-none focus:border-[#A020F0] focus:ring-1 focus:ring-[#A020F0] text-sm transition-all"
                 />
               </div>
             </div>
@@ -134,7 +134,7 @@ const LoginPage = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter password"
-                  className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white/[0.04] border border-white/10 text-white placeholder-white/20 focus:outline-none focus:border-[#FF7A00] focus:ring-1 focus:ring-[#FF7A00] text-sm transition-all"
+                  className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white/[0.04] border border-white/10 text-white placeholder-white/20 focus:outline-none focus:border-[#A020F0] focus:ring-1 focus:ring-[#A020F0] text-sm transition-all"
                 />
               </div>
             </div>
@@ -142,7 +142,7 @@ const LoginPage = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-4 py-4 rounded-xl bg-[#FF7A00] text-white font-bebas text-xl tracking-widest hover:bg-[#FF8A1F] transition-all shadow-orange-glow flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full mt-4 py-4 rounded-xl bg-[#A020F0] text-white font-bebas text-xl tracking-widest hover:bg-[#B84DFF] transition-all shadow-orange-glow flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading ? (
                 <span className="w-5 h-5 rounded-full border-2 border-white border-t-transparent animate-spin" />

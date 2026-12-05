@@ -6,6 +6,14 @@ import { DEFAULT_DESIGN, getThemeCssVars, shadeHexColor } from '../../utils/them
 
 const THEME_PRESETS = [
   {
+    name: 'Signature Luxury Purple',
+    primaryColor: '#A020F0',
+    brightColor: '#B84DFF',
+    darkColor: '#7312B5',
+    bgColor: '#050505',
+    cardBg: '#111111'
+  },
+  {
     name: 'Signature Luxury Orange',
     primaryColor: '#FF7A00',
     brightColor: '#FF8A1F',
@@ -14,20 +22,12 @@ const THEME_PRESETS = [
     cardBg: '#151515'
   },
   {
-    name: 'Cyberpunk Neon Amber',
-    primaryColor: '#FF9500',
-    brightColor: '#FFAE19',
-    darkColor: '#D47300',
-    bgColor: '#080808',
-    cardBg: '#121212'
-  },
-  {
-    name: 'Warm Solar Gold',
-    primaryColor: '#F59E0B',
-    brightColor: '#FBBF24',
-    darkColor: '#B45309',
-    bgColor: '#0B0B0C',
-    cardBg: '#161618'
+    name: 'Cyberpunk Electric Cyan',
+    primaryColor: '#06B6D4',
+    brightColor: '#22D3EE',
+    darkColor: '#0E7490',
+    bgColor: '#050505',
+    cardBg: '#111111'
   },
   {
     name: 'Crimson Ember',
@@ -35,7 +35,7 @@ const THEME_PRESETS = [
     brightColor: '#F43F5E',
     darkColor: '#9F1239',
     bgColor: '#0A0A0A',
-    cardBg: '#141414'
+    cardBg: '#111111'
   }
 ];
 
@@ -97,7 +97,7 @@ const DesignCustomizationPage = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs uppercase tracking-widest text-[#FF7A00] font-semibold">Visual Identity</span>
+            <span className="text-xs uppercase tracking-widest text-[#A020F0] font-semibold">Visual Identity</span>
             <span className="text-white/30">•</span>
             <span className="text-xs text-white/50">Theme &amp; Effects</span>
           </div>
@@ -111,7 +111,7 @@ const DesignCustomizationPage = () => {
             type="button"
             onClick={() => applyPreset(THEME_PRESETS[0])}
             className="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white/70 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
-            title="Restore default Orange + Black palette"
+            title="Restore default Purple + Black palette"
           >
             <RotateCcw size={14} />
             <span>Reset Default</span>
@@ -121,7 +121,7 @@ const DesignCustomizationPage = () => {
             type="button"
             onClick={() => saveDraft()}
             disabled={isSaving}
-            className="px-5 py-2.5 rounded-xl bg-[#FF7A00] text-white font-bebas text-sm tracking-wider hover:bg-[#FF8A1F] transition-all flex items-center gap-2 shadow-orange-glow disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl bg-[#A020F0] text-white font-bebas text-sm tracking-wider hover:bg-[#B84DFF] transition-all flex items-center gap-2 shadow-orange-glow disabled:opacity-50"
           >
             <Save size={15} />
             <span>{isSaving ? 'SAVING...' : 'SAVE CHANGES'}</span>
@@ -198,7 +198,7 @@ const DesignCustomizationPage = () => {
       {/* Theme Presets */}
       <div className="glass-card p-6 sm:p-7 rounded-3xl border border-white/10 space-y-4">
         <div className="flex items-center gap-2">
-          <Wand2 size={18} className="text-[#FF7A00]" />
+          <Wand2 size={18} className="text-[#A020F0]" />
           <h3 className="font-bebas text-2xl text-white tracking-wide">
             COLOR PALETTE PRESETS
           </h3>
@@ -213,7 +213,7 @@ const DesignCustomizationPage = () => {
                 onClick={() => applyPreset(preset)}
                 className={`p-4 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between ${
                   isSelected
-                    ? 'border-[#FF7A00] bg-white/[0.04] ring-1 ring-[#FF7A00]/50'
+                    ? 'border-[#A020F0] bg-white/[0.04] ring-1 ring-[#A020F0]/50'
                     : 'border-white/10 bg-white/[0.02] hover:border-white/20'
                 }`}
               >
@@ -222,7 +222,7 @@ const DesignCustomizationPage = () => {
                     {preset.name}
                   </span>
                   {isSelected && (
-                    <div className="w-5 h-5 rounded-full bg-[#FF7A00] text-white flex items-center justify-center">
+                    <div className="w-5 h-5 rounded-full bg-[#A020F0] text-white flex items-center justify-center">
                       <Check size={12} />
                     </div>
                   )}
@@ -254,15 +254,15 @@ const DesignCustomizationPage = () => {
             <div className="flex items-center gap-2">
               <input
                 type="color"
-                value={design.primaryColor || '#FF7A00'}
+                value={design.primaryColor || '#A020F0'}
                 onChange={(e) => handleColorChange('primaryColor', e.target.value)}
                 className="w-10 h-10 rounded-xl cursor-pointer bg-transparent border-0"
               />
               <input
                 type="text"
-                value={design.primaryColor || '#FF7A00'}
+                value={design.primaryColor || '#A020F0'}
                 onChange={(e) => handleColorChange('primaryColor', e.target.value)}
-                className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-[#FF7A00]"
+                className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-[#A020F0]"
               />
             </div>
           </div>
@@ -274,15 +274,15 @@ const DesignCustomizationPage = () => {
             <div className="flex items-center gap-2">
               <input
                 type="color"
-                value={design.brightColor || '#FF8A1F'}
+                value={design.brightColor || '#B84DFF'}
                 onChange={(e) => handleColorChange('brightColor', e.target.value)}
                 className="w-10 h-10 rounded-xl cursor-pointer bg-transparent border-0"
               />
               <input
                 type="text"
-                value={design.brightColor || '#FF8A1F'}
+                value={design.brightColor || '#B84DFF'}
                 onChange={(e) => handleColorChange('brightColor', e.target.value)}
-                className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-[#FF7A00]"
+                className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-[#A020F0]"
               />
             </div>
           </div>
@@ -294,15 +294,15 @@ const DesignCustomizationPage = () => {
             <div className="flex items-center gap-2">
               <input
                 type="color"
-                value={design.darkColor || '#C95F00'}
+                value={design.darkColor || '#7312B5'}
                 onChange={(e) => handleColorChange('darkColor', e.target.value)}
                 className="w-10 h-10 rounded-xl cursor-pointer bg-transparent border-0"
               />
               <input
                 type="text"
-                value={design.darkColor || '#C95F00'}
+                value={design.darkColor || '#7312B5'}
                 onChange={(e) => handleColorChange('darkColor', e.target.value)}
-                className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-[#FF7A00]"
+                className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-[#A020F0]"
               />
             </div>
           </div>
@@ -314,15 +314,15 @@ const DesignCustomizationPage = () => {
             <div className="flex items-center gap-2">
               <input
                 type="color"
-                value={design.bgColor || '#0B0B0B'}
+                value={design.bgColor || '#050505'}
                 onChange={(e) => handleColorChange('bgColor', e.target.value)}
                 className="w-10 h-10 rounded-xl cursor-pointer bg-transparent border-0"
               />
               <input
                 type="text"
-                value={design.bgColor || '#0B0B0B'}
+                value={design.bgColor || '#050505'}
                 onChange={(e) => handleColorChange('bgColor', e.target.value)}
-                className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-[#FF7A00]"
+                className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-[#A020F0]"
               />
             </div>
           </div>
@@ -334,15 +334,15 @@ const DesignCustomizationPage = () => {
             <div className="flex items-center gap-2">
               <input
                 type="color"
-                value={design.cardBg || '#151515'}
+                value={design.cardBg || '#111111'}
                 onChange={(e) => handleColorChange('cardBg', e.target.value)}
                 className="w-10 h-10 rounded-xl cursor-pointer bg-transparent border-0"
               />
               <input
                 type="text"
-                value={design.cardBg || '#151515'}
+                value={design.cardBg || '#111111'}
                 onChange={(e) => handleColorChange('cardBg', e.target.value)}
-                className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-[#FF7A00]"
+                className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-[#A020F0]"
               />
             </div>
           </div>
@@ -367,7 +367,7 @@ const DesignCustomizationPage = () => {
               type="button"
               onClick={() => handleToggle('enableGalaxyAnimation')}
               className={`w-12 h-6 rounded-full transition-colors relative p-1 ${
-                design.enableGalaxyAnimation ? 'bg-[#FF7A00]' : 'bg-white/20'
+                design.enableGalaxyAnimation ? 'bg-[#A020F0]' : 'bg-white/20'
               }`}
             >
               <div
@@ -389,7 +389,7 @@ const DesignCustomizationPage = () => {
               type="button"
               onClick={() => handleToggle('enableCustomCursor')}
               className={`w-12 h-6 rounded-full transition-colors relative p-1 ${
-                design.enableCustomCursor ? 'bg-[#FF7A00]' : 'bg-white/20'
+                design.enableCustomCursor ? 'bg-[#A020F0]' : 'bg-white/20'
               }`}
             >
               <div
@@ -411,7 +411,7 @@ const DesignCustomizationPage = () => {
               type="button"
               onClick={() => handleToggle('enableGrainOverlay')}
               className={`w-12 h-6 rounded-full transition-colors relative p-1 ${
-                design.enableGrainOverlay ? 'bg-[#FF7A00]' : 'bg-white/20'
+                design.enableGrainOverlay ? 'bg-[#A020F0]' : 'bg-white/20'
               }`}
             >
               <div
